@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useMatch, useNavigate } from 'react-router'
 import { SHIFT_RESET_MS, wrapShiftHours } from '../shared/clock'
 import type { ClockTimerPresetId, ClockTimerSnapshot } from '../shared/clock-timer'
 import { detectLanguage } from '../shared/settings'
@@ -18,13 +19,12 @@ import {
 import { accumulateWheelSteps } from '../shared/wheel-steps'
 import { shortcutFor } from './shortcuts'
 import { TitleBar } from './components/TitleBar'
+import { ROUTES } from './routes'
 import { ClockView } from './views/ClockView'
 import { MiniClockView } from './views/MiniClockView'
 import { MiniTimerView } from './views/MiniTimerView'
 import { SettingsView } from './views/SettingsView'
 import { TimerView } from './views/TimerView'
-
-type View = 'timer' | 'settings'
 
 /**
  * Height (CSS px) under which the window can only be physically mini-sized —
@@ -128,7 +128,10 @@ export function App(): React.JSX.Element | null {
   const [snapshot, setSnapshot] = useState<TimerSnapshot | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus | null>(null)
-  const [view, setView] = useState<View>('timer')
+  // Settings is a route of its own (#18); the main view is the root, showing
+  // the timer or the clock as settings.clockMode says.
+  const settingsOpen = useMatch(ROUTES.settings) !== null
+  const navigate = useNavigate()
   // Owned here rather than in a clock view so it survives the swap between the
   // mini bar and the normal window: the main process only calls setSize(), so
   // App is never remounted and the shift is carried across (3.7). It is also
@@ -214,8 +217,8 @@ export function App(): React.JSX.Element | null {
   // the timer — even if miniMode was turned on while the settings view was
   // open (e.g. a settings broadcast from the main process).
   useEffect(() => {
-    if (miniMode) setView('timer')
-  }, [miniMode])
+    if (miniMode && settingsOpen) void navigate(ROUTES.main, { replace: true })
+  }, [miniMode, settingsOpen, navigate])
 
   // The main process resizes the window and tells the renderer in the same
   // turn, but the compositor applies the resize asynchronously (Wayland). If
@@ -262,7 +265,7 @@ export function App(): React.JSX.Element | null {
   // Timer shortcuts (see shortcuts.ts): Space / S for the pomodoro timer,
   // Space / R for clock mode's countdown. Bound on the timer and clock views
   // and in the mini bar, never in settings, where the keys are typing.
-  const shortcutsActive = showMiniBar || view === 'timer'
+  const shortcutsActive = showMiniBar || !settingsOpen
   useEffect(() => {
     if (!shortcutsActive) return
     // Whether the focused element was reached from the keyboard, sampled as
@@ -367,18 +370,18 @@ export function App(): React.JSX.Element | null {
   return (
     <div className="app">
       <TitleBar
-        settingsOpen={view === 'settings'}
+        settingsOpen={settingsOpen}
         language={language}
         updateAvailable={updateStatus?.available ?? false}
         clockMode={clockMode}
         onClose={() => void window.kizami.hideWindow()}
-        onToggleSettings={() => setView((v) => (v === 'timer' ? 'settings' : 'timer'))}
+        onToggleSettings={() => void navigate(settingsOpen ? ROUTES.main : ROUTES.settings)}
         onToggleMini={() => void window.kizami.updateSettings({ miniMode: true }).then(setSettings)}
         onToggleClock={() =>
           void window.kizami.updateSettings({ clockMode: !clockMode }).then(setSettings)
         }
       />
-      {view === 'settings'
+      {settingsOpen
         ? settings && (
             <SettingsView
               settings={settings}
