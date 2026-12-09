@@ -375,7 +375,9 @@ export function App(): React.JSX.Element | null {
         updateAvailable={updateStatus?.available ?? false}
         clockMode={clockMode}
         onClose={() => void window.kizami.hideWindow()}
-        onToggleSettings={() => void navigate(settingsOpen ? ROUTES.main : ROUTES.settings)}
+        onToggleSettings={() =>
+          void navigate(settingsOpen ? ROUTES.main : ROUTES.settings, { replace: true })
+        }
         onToggleMini={() => void window.kizami.updateSettings({ miniMode: true }).then(setSettings)}
         onToggleClock={() =>
           void window.kizami.updateSettings({ clockMode: !clockMode }).then(setSettings)
