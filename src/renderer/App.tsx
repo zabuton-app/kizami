@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
 import { SHIFT_RESET_MS, wrapShiftHours } from '../shared/clock'
 import type { ClockTimerPresetId, ClockTimerSnapshot } from '../shared/clock-timer'
+import { t } from '../shared/i18n'
 import { detectLanguage } from '../shared/settings'
-import { DEFAULT_THEME, THEMES, type ThemeId } from '../shared/themes'
 import type { SecondaryTimeZone } from '../shared/timezones'
 import {
   DEFAULT_CLOCK_FORMAT,
@@ -18,6 +18,8 @@ import {
 } from '../shared/types'
 import { accumulateWheelSteps } from '../shared/wheel-steps'
 import { shortcutFor } from './shortcuts'
+import { AppShell } from './components/AppShell'
+import { KizamiRail, type RailItem } from './components/KizamiRail'
 import { TitleBar } from './components/TitleBar'
 import { ROUTES } from './routes'
 import { ClockView } from './views/ClockView'
@@ -31,7 +33,7 @@ import { TimerView } from './views/TimerView'
  * either mini mode is on, or it was just left and the compositor has not
  * applied the grow yet (Wayland resizes asynchronously). Either way the
  * window is WINDOW_MINI_SIZE.height (58) CSS px, since the mini window
- * tracks the zoom. A normal-mode window bottoms out around 196 CSS px in the
+ * tracks the zoom. A normal-mode window bottoms out around 180 CSS px in the
  * worst case (WINDOW_MIN_CONTENT_HEIGHT × ZOOM_MIN ÷ ZOOM_MAX: shrunk to the
  * zoom-0.6 floor, then zoomed to 1.5 — zooming
  * rescales the CSS px but never grows the window). Keeping the threshold
@@ -41,31 +43,6 @@ import { TimerView } from './views/TimerView'
  * lowers that worst case — revisit this value if it changes.
  */
 const MINI_HEIGHT_THRESHOLD = 120
-
-/**
- * Expose the active theme's tokens as CSS custom properties on `:root`, so
- * every `var()` reference resolves to the theme — including rules outside
- * `.app` such as `body { color: var(--ink) }`.
- */
-function applyThemeTokens(themeId: ThemeId): void {
-  const t = THEMES[themeId]
-  const tokens: Record<string, string> = {
-    '--bg': t.bg,
-    '--ink': t.ink,
-    '--card': t.card,
-    '--badge': t.badge,
-    '--primary': t.primary,
-    '--primary-text': t.primaryText,
-    '--palette-1': t.palette[0],
-    '--palette-2': t.palette[1],
-    '--palette-3': t.palette[2],
-    '--empty': t.empty,
-    '--sub': t.sub
-  }
-  for (const [name, value] of Object.entries(tokens)) {
-    document.documentElement.style.setProperty(name, value)
-  }
-}
 
 /**
  * How far the clock display is moved from now, and what it takes to keep
@@ -174,8 +151,6 @@ export function App(): React.JSX.Element | null {
   const language: Language =
     settings?.language ?? snapshot?.language ?? detectLanguage(navigator.language)
 
-  const theme: ThemeId = settings?.theme ?? DEFAULT_THEME
-
   const timeDisplay: TimeDisplayMode = settings?.timeDisplay ?? DEFAULT_TIME_DISPLAY
 
   const sessionsPerCycle = settings?.sessionsPerCycle ?? DEFAULT_SETTINGS.sessionsPerCycle
@@ -188,10 +163,6 @@ export function App(): React.JSX.Element | null {
 
   const secondaryTimeZone: SecondaryTimeZone =
     settings?.secondaryTimeZone ?? DEFAULT_SETTINGS.secondaryTimeZone
-
-  useEffect(() => {
-    applyThemeTokens(theme)
-  }, [theme])
 
   // A shifted clock returns to now on its own, so a tray-resident window is
   // never left showing a time that is not the current one (5.1). The nonce is
@@ -324,10 +295,11 @@ export function App(): React.JSX.Element | null {
 
   // Mini mode is a single bar with no title bar: the bar itself is the drag
   // handle, Escape leaves the bar for the normal window, and the tray icon is
-  // what puts the window away.
+  // what puts the window away. The wrapper paints nothing, so the window stays
+  // transparent around the bar's rounded corners.
   if (showMiniBar) {
     return (
-      <div className="app app--mini">
+      <div className="app--mini h-full">
         {clockMode ? (
           <MiniClockView
             clockFormat={clockFormat}
@@ -367,22 +339,38 @@ export function App(): React.JSX.Element | null {
     )
   }
 
+  const active: RailItem = settingsOpen ? 'settings' : clockMode ? 'clock' : 'timer'
+  const selectMain = (clock: boolean): void => {
+    void navigate(ROUTES.main, { replace: true })
+    void window.kizami.updateSettings({ clockMode: clock }).then(setSettings)
+  }
+
   return (
-    <div className="app">
-      <TitleBar
-        settingsOpen={settingsOpen}
-        language={language}
-        updateAvailable={updateStatus?.available ?? false}
-        clockMode={clockMode}
-        onClose={() => void window.kizami.hideWindow()}
-        onToggleSettings={() =>
-          void navigate(settingsOpen ? ROUTES.main : ROUTES.settings, { replace: true })
-        }
-        onToggleMini={() => void window.kizami.updateSettings({ miniMode: true }).then(setSettings)}
-        onToggleClock={() =>
-          void window.kizami.updateSettings({ clockMode: !clockMode }).then(setSettings)
-        }
-      />
+    <AppShell
+      titleBar={
+        <TitleBar
+          language={language}
+          title={t(language, `rail.${active}`)}
+          showMini={!settingsOpen}
+          onToggleMini={() =>
+            void window.kizami.updateSettings({ miniMode: true }).then(setSettings)
+          }
+          onClose={() => void window.kizami.hideWindow()}
+        />
+      }
+      rail={
+        <KizamiRail
+          language={language}
+          active={active}
+          updateAvailable={updateStatus?.available ?? false}
+          onSelectTimer={() => selectMain(false)}
+          onSelectClock={() => selectMain(true)}
+          onOpenSettings={() =>
+            void navigate(settingsOpen ? ROUTES.main : ROUTES.settings, { replace: true })
+          }
+        />
+      }
+    >
       {settingsOpen
         ? settings && (
             <SettingsView
@@ -396,7 +384,6 @@ export function App(): React.JSX.Element | null {
               <ClockView
                 snapshot={snapshot}
                 language={language}
-                theme={theme}
                 sessionsPerCycle={sessionsPerCycle}
                 clockFormat={clockFormat}
                 secondaryTimeZone={secondaryTimeZone}
@@ -412,25 +399,18 @@ export function App(): React.JSX.Element | null {
                     setShift((s) => shiftByWheel(s, deltaY, deltaMode)),
                   onKeyShift: (direction) => setShift((s) => shiftByDirection(s, direction))
                 }}
-                onSelectTheme={(next) =>
-                  void window.kizami.updateSettings({ theme: next }).then(setSettings)
-                }
               />
             )
           : snapshot && (
               <TimerView
                 snapshot={snapshot}
                 language={language}
-                theme={theme}
                 timeDisplay={timeDisplay}
                 sessionsPerCycle={sessionsPerCycle}
                 onToggle={togglePomodoro}
                 onSkip={skipPomodoro}
-                onSelectTheme={(next) =>
-                  void window.kizami.updateSettings({ theme: next }).then(setSettings)
-                }
               />
             )}
-    </div>
+    </AppShell>
   )
 }

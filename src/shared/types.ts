@@ -77,13 +77,16 @@ export const DEFAULT_SETTINGS: Settings = {
 export const WINDOW_SIZE = { width: 400, height: 560 } as const
 
 /**
- * Height of the tallest layout at design width once the flexible slack between
- * the controls and the theme picker is fully collapsed: clock mode with a
- * comparison zone and a countdown showing its second row of controls.
- * Shrinking the window height only removes that slack, so this is the height
- * floor. (The timer view alone needs 432.)
+ * Height of the tallest layout at design width once the view's flexible slack
+ * is fully collapsed: the title bar plus clock mode with hh:mm, a comparison
+ * zone and a running countdown (measured 449, rounded up to 450). The floor
+ * is the max over {hh:mm, hh:mm:ss} x {zone, no zone} with the countdown
+ * running. Measured: hh:mm + zone 449, hh:mm no zone 444, hh:mm:ss + zone
+ * 432; the timer view alone is 364. Shrinking the window height only removes
+ * that slack, so this is the height floor. The rail and the content panel's
+ * frame sit beside the view, not above it, so they add nothing.
  */
-export const WINDOW_MIN_CONTENT_HEIGHT = 490
+export const WINDOW_MIN_CONTENT_HEIGHT = 450
 
 /** Smallest allowed popup width, as a fraction of the design width. */
 export const WINDOW_MIN_SCALE = 0.7

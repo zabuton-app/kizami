@@ -1,137 +1,56 @@
+import { Minimize2, X } from 'lucide-react'
 import { t } from '../../shared/i18n'
 import type { Language } from '../../shared/types'
+import logo from '../assets/app-256.png'
 
 /**
  * The title bar only exists in the normal view; mini mode draws its own bar
- * and uses the bar itself as the drag handle.
+ * and uses the bar itself as the drag handle. The whole strip moves the
+ * window; the buttons opt out of dragging so they stay clickable.
  */
 interface TitleBarProps {
   language: Language
-  settingsOpen: boolean
-  /** A newer, non-skipped release was detected; marks the gear with a dot. */
-  updateAvailable: boolean
-  /** Whether the window currently shows the clock instead of the timer. */
-  clockMode: boolean
-  onClose: () => void
+  /** The active screen's name. */
+  title: string
+  /** Settings has no mini toggle, as before. */
+  showMini: boolean
   onToggleMini: () => void
-  onToggleClock: () => void
-  onToggleSettings: () => void
+  onClose: () => void
 }
 
-function ClockToggleIcon(): React.JSX.Element {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3.5 2.5" />
-    </svg>
-  )
-}
-
-function MiniToggleIcon(): React.JSX.Element {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polyline points="4 14 10 14 10 20" />
-      <polyline points="20 10 14 10 14 4" />
-      <line x1="21" y1="3" x2="14" y2="10" />
-      <line x1="3" y1="21" x2="10" y2="14" />
-    </svg>
-  )
-}
+const BUTTON =
+  'flex size-7 items-center justify-center rounded-control text-muted transition [-webkit-app-region:no-drag] hover:bg-fg/10 hover:text-fg'
 
 export function TitleBar({
   language,
-  settingsOpen,
-  updateAvailable,
-  clockMode,
-  onClose,
+  title,
+  showMini,
   onToggleMini,
-  onToggleClock,
-  onToggleSettings
+  onClose
 }: TitleBarProps): React.JSX.Element {
   return (
-    <div className="titlebar">
-      <button
-        type="button"
-        className="titlebar__dot titlebar__dot--close"
-        aria-label="Close"
-        onClick={onClose}
-      />
-      <span className="titlebar__dot titlebar__dot--yellow" />
-      <span className="titlebar__dot titlebar__dot--green" />
-      <span className="titlebar__spacer" />
-      {!settingsOpen && (
+    <div className="flex h-12 shrink-0 items-center gap-3 px-4 [-webkit-app-region:drag]">
+      <img src={logo} alt="" draggable={false} className="size-9 shrink-0" />
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-bright-fg">{title}</span>
+      {showMini && (
         <button
           type="button"
-          className="titlebar__mini"
+          className={`titlebar__mini ${BUTTON}`}
+          title={t(language, 'titlebar.mini')}
           aria-label={t(language, 'titlebar.mini')}
           onClick={onToggleMini}
         >
-          <MiniToggleIcon />
-        </button>
-      )}
-      {!settingsOpen && (
-        <button
-          type="button"
-          className="titlebar__clock"
-          aria-label={t(language, clockMode ? 'titlebar.timer' : 'titlebar.clock')}
-          aria-pressed={clockMode}
-          onClick={onToggleClock}
-        >
-          <ClockToggleIcon />
+          <Minimize2 className="size-4" />
         </button>
       )}
       <button
         type="button"
-        className="titlebar__gear"
-        aria-label={settingsOpen ? 'Back' : 'Settings'}
-        onClick={onToggleSettings}
+        className={`titlebar__close ${BUTTON}`}
+        title={t(language, 'titlebar.close')}
+        aria-label={t(language, 'titlebar.close')}
+        onClick={onClose}
       >
-        {settingsOpen ? (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M19 12H5" />
-            <path d="m11 18-6-6 6-6" />
-          </svg>
-        ) : (
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-          >
-            <circle cx="12" cy="12" r="3.2" />
-            <path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z" />
-          </svg>
-        )}
-        {updateAvailable && !settingsOpen && <span className="titlebar__badge" />}
+        <X className="size-4" />
       </button>
     </div>
   )

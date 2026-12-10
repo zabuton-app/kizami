@@ -1,3 +1,4 @@
+import { Check, Pause, Play, RotateCcw, X } from 'lucide-react'
 import {
   CLOCK_TIMER_PRESETS,
   clockTimerReadoutLabel,
@@ -9,40 +10,57 @@ import {
 } from '../../shared/clock-timer'
 import { t } from '../../shared/i18n'
 import type { Language } from '../../shared/types'
+import { cn } from '../lib/utils'
 import { SHORTCUT_KEYS, withShortcutHint } from '../shortcuts'
+import { ICON_OUTLINE, ICON_PRIMARY, ON_BAR } from './ViewParts'
 
 /**
  * Clock mode's countdown controls, shared by the normal window and the mini
  * bar so both offer the same actions with the same names. The variant picks
- * the class names (each view's stylesheet section sizes them) and, for the
- * presets, whether the full label is available at all.
+ * the Tailwind classes (each sized for where it sits) and, for the presets,
+ * whether the full label is available at all.
  */
 type Variant = 'window' | 'mini'
 
+// The BEM names are hooks for the checks and carry no rules of their own.
+const PRESET =
+  'h-7 min-w-7 rounded-control border border-border-strong px-1.5 text-xs text-fg transition hover:bg-fg/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary'
+
 const CLASSES = {
   window: {
-    controls: 'ctimer__controls',
-    controlsIdle: 'ctimer__controls ctimer__controls--idle',
-    readout: 'ctimer__readout',
-    readoutPaused: 'ctimer__readout--paused',
-    toggle: 'btn ctimer__icon ctimer__icon--primary',
-    icon: 'btn ctimer__icon',
-    done: 'ctimer__done',
-    dismiss: 'btn ctimer__icon ctimer__icon--primary',
-    presets: 'ctimer__presets',
-    preset: 'btn btn--secondary'
+    // `relative` is the containing block for the empty done span below.
+    controls: 'ctimer__controls relative flex items-center justify-center gap-1.5',
+    controlsIdle: 'ctimer__controls ctimer__controls--idle contents',
+    readout:
+      'ctimer__readout mr-1 min-w-18 shrink-0 text-center text-xl font-bold leading-none text-bright-fg tabular-nums',
+    readoutPaused: 'ctimer__readout--paused text-muted',
+    toggle: `ctimer__icon ctimer__icon--primary ${ICON_PRIMARY}`,
+    icon: `ctimer__icon ${ICON_OUTLINE}`,
+    // Empty, it stays mounted as a live region but out of flow, so it adds
+    // neither height nor a gap to the row.
+    done: 'ctimer__done text-sm font-bold leading-none text-bright-fg empty:absolute',
+    dismiss: `ctimer__icon ctimer__icon--primary ${ICON_PRIMARY}`,
+    presets: 'ctimer__presets flex flex-wrap justify-center gap-1',
+    preset: PRESET
   },
   mini: {
-    controls: 'mini-bar__controls',
-    controlsIdle: 'mini-bar__controls mini-bar__controls--idle',
-    readout: 'mini-bar__readout',
-    readoutPaused: 'mini-bar__readout--paused',
-    toggle: 'mini-bar__toggle mini-bar__toggle--small',
-    icon: 'mini-bar__icon-btn',
-    done: 'mini-bar__ctimer mini-bar__ctimer--done',
-    dismiss: 'mini-bar__toggle mini-bar__toggle--small',
-    presets: 'mini-bar__presets',
-    preset: 'mini-bar__icon-btn mini-bar__preset'
+    // Neither the controls nor the presets may shrink: the day-progress
+    // blocks are the part of the bar that gives way.
+    controls: 'mini-bar__controls relative flex shrink-0 items-center gap-1',
+    controlsIdle: 'mini-bar__controls mini-bar__controls--idle contents',
+    // Drawn like the clock's own digits beside it, so the two read as one row
+    // of times; beside the paired clock it follows that clock's smaller size
+    // (the bar carries data-pair then).
+    readout:
+      'mini-bar__readout shrink-0 whitespace-nowrap text-2xl font-bold leading-none text-bright-fg tabular-nums group-data-pair/bar:text-lg',
+    readoutPaused: 'mini-bar__readout--paused text-muted',
+    toggle: cn('mini-bar__toggle mini-bar__toggle--small', ICON_PRIMARY, ON_BAR),
+    icon: cn('mini-bar__icon-btn', ICON_OUTLINE, ON_BAR),
+    // Empty, out of flow: it neither takes width from the blocks nor adds a gap.
+    done: 'mini-bar__ctimer mini-bar__ctimer--done shrink-0 whitespace-nowrap text-sm font-bold leading-none text-bright-fg empty:absolute',
+    dismiss: cn('mini-bar__toggle mini-bar__toggle--small', ICON_PRIMARY, ON_BAR),
+    presets: 'mini-bar__presets flex shrink-0 items-center gap-0.5',
+    preset: cn('mini-bar__icon-btn mini-bar__preset', PRESET, 'tabular-nums', ON_BAR)
   }
 } as const
 
@@ -80,8 +98,8 @@ export function ClockTimerControls({
   const dismissLabel = t(language, 'clockTimer.dismiss')
 
   return (
-    // Idle, the row holds only the empty live region and the stylesheet
-    // collapses it, so it adds no height to the layout around it.
+    // Idle, the row holds only the empty live region and `contents` dissolves
+    // the row itself, so it adds no height or gap to the layout around it.
     <div className={status === 'idle' ? classes.controlsIdle : classes.controls}>
       {isClockTimerCounting(status) && clockTimer !== null && (
         <>
@@ -90,9 +108,7 @@ export function ClockTimerControls({
               every second, and announcing that would talk over everything.
               Paused, it is dimmed and says so in its name. */}
           <span
-            className={
-              status === 'paused' ? `${classes.readout} ${classes.readoutPaused}` : classes.readout
-            }
+            className={cn(classes.readout, status === 'paused' && classes.readoutPaused)}
             role="img"
             aria-label={clockTimerReadoutLabel(
               clockTimer,
@@ -110,7 +126,7 @@ export function ClockTimerControls({
             title={toggleLabel}
             onClick={onToggle}
           >
-            {status === 'paused' ? <PlayIcon /> : <PauseIcon />}
+            {status === 'paused' ? <ICONS.play /> : <ICONS.pause />}
           </button>
           <button
             type="button"
@@ -120,7 +136,7 @@ export function ClockTimerControls({
             title={resetLabel}
             onClick={onReset}
           >
-            <ResetIcon />
+            <ICONS.reset />
           </button>
           <button
             type="button"
@@ -129,7 +145,7 @@ export function ClockTimerControls({
             title={cancelLabel}
             onClick={onCancel}
           >
-            <CancelIcon />
+            <ICONS.cancel />
           </button>
         </>
       )}
@@ -137,7 +153,7 @@ export function ClockTimerControls({
           region that already existed, so the span stays mounted and only its
           text appears on completion — which is once, and exactly what a
           screen-reader user needs in place of glancing at the window. Empty
-          it is taken out of flow by the stylesheet. */}
+          it is taken out of flow (`empty:absolute`). */}
       <span className={classes.done} role="status">
         {status === 'completed' ? t(language, 'clockTimer.done') : ''}
       </span>
@@ -149,7 +165,7 @@ export function ClockTimerControls({
           title={dismissLabel}
           onClick={onDismiss}
         >
-          <CheckIcon />
+          <ICONS.check />
         </button>
       )}
     </div>
@@ -190,11 +206,12 @@ export function ClockTimerPresets({
             {variant === 'mini' ? (
               preset.minutes
             ) : (
-              // Both forms are rendered and the stylesheet shows one: a narrow
-              // window drops to the bare count so the row stays on one line.
+              // Both forms are rendered and a container query shows one: a
+              // narrow panel drops to the bare count so the row stays on one
+              // line (.ctimer is the container).
               <>
-                <span className="ctimer__preset-label">{label}</span>
-                <span className="ctimer__preset-count" aria-hidden="true">
+                <span className="ctimer__preset-label hidden @[17rem]:inline">{label}</span>
+                <span className="ctimer__preset-count @[17rem]:hidden" aria-hidden="true">
                   {preset.minutes}
                 </span>
               </>
@@ -206,76 +223,15 @@ export function ClockTimerPresets({
   )
 }
 
-/* Shaped like the mini bar's pomodoro toggle glyphs, drawn as SVG throughout
-   so they scale with the UI zoom. */
+const lucideIcon = (Icon: typeof Play) =>
+  function LucideIcon(): React.JSX.Element {
+    return <Icon className="size-4" aria-hidden="true" />
+  }
 
-function PlayIcon(): React.JSX.Element {
-  return (
-    <svg width="10" height="11" viewBox="0 0 11 12" aria-hidden="true">
-      <polygon points="1,0 11,6 1,12" fill="currentColor" />
-    </svg>
-  )
-}
-
-function PauseIcon(): React.JSX.Element {
-  return (
-    <svg width="10" height="11" viewBox="0 0 10 11" aria-hidden="true">
-      <rect x="1" y="0" width="3" height="11" rx="1" fill="currentColor" />
-      <rect x="6" y="0" width="3" height="11" rx="1" fill="currentColor" />
-    </svg>
-  )
-}
-
-function ResetIcon(): React.JSX.Element {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2.5 4.5 A4 4 0 1 1 2 7" />
-      <path d="M2.5 1 V4.5 H6" />
-    </svg>
-  )
-}
-
-function CancelIcon(): React.JSX.Element {
-  return (
-    <svg
-      width="10"
-      height="10"
-      viewBox="0 0 10 10"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M1 1 L9 9 M9 1 L1 9" />
-    </svg>
-  )
-}
-
-function CheckIcon(): React.JSX.Element {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 12 12"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1.5 6.5 L4.5 9.5 L10.5 2.5" />
-    </svg>
-  )
+const ICONS = {
+  play: lucideIcon(Play),
+  pause: lucideIcon(Pause),
+  reset: lucideIcon(RotateCcw),
+  cancel: lucideIcon(X),
+  check: lucideIcon(Check)
 }

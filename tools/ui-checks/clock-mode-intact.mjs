@@ -287,8 +287,8 @@ const SURFACES = {
   }
 }
 
-/** What an unfilled day-progress block carries as its inline background. */
-const EMPTY_BLOCK = 'var(--empty)'
+/** Filled day-progress blocks carry this attribute; unfilled ones do not. */
+const FILLED_ATTR = 'data-filled'
 
 /**
  * What the shift badge must read, rebuilt from the sign and the unit rather
@@ -426,7 +426,7 @@ function note(unit, message) {
 function readClock(page, surface) {
   return page.evaluate(
     (arg) => {
-      const { selectors, emptyBlock } = arg
+      const { selectors, filledAttr } = arg
       const root = document.querySelector(selectors.root)
       if (root === null) return { present: false }
       const box = (element) => {
@@ -453,15 +453,14 @@ function readClock(page, surface) {
         shiftBox: badge === null ? null : box(badge),
         blocks: {
           count: blocks.length,
-          // React writes the palette token inline, so the filled ones are the
-          // ones not carrying the empty token.
-          filled: blocks.filter((node) => node.style.background !== emptyBlock).length
+          // Filled ones carry the `data-filled` attribute.
+          filled: blocks.filter((node) => node.hasAttribute(filledAttr)).length
         },
         date: dateNode === null ? null : (dateNode.textContent ?? ''),
         hasExpand: selectors.expand === null ? null : root.querySelector(selectors.expand) !== null
       }
     },
-    { selectors: surface, emptyBlock: EMPTY_BLOCK }
+    { selectors: surface, filledAttr: FILLED_ATTR }
   )
 }
 
@@ -498,7 +497,7 @@ function readTimerView(page, form) {
         time: text(arg.time),
         blocks: {
           count: blocks.length,
-          filled: blocks.filter((node) => node.style.background !== arg.emptyBlock).length
+          filled: blocks.filter((node) => node.hasAttribute(arg.filledAttr)).length
         },
         // Anything clock mode would have put on screen. None of it may appear.
         clockCard: document.querySelector('.timer__card--clock') !== null,
@@ -512,7 +511,7 @@ function readTimerView(page, form) {
       form,
       time: form === 'mini' ? '.mini-bar__time' : '.timer__card .timer__time',
       block: form === 'mini' ? '.mini-bar__block' : '.timer__block',
-      emptyBlock: EMPTY_BLOCK
+      filledAttr: FILLED_ATTR
     }
   )
 }
@@ -1900,13 +1899,13 @@ const FAULTS = [
       '(invisible for the first few minutes of the day, when no block is filled yet)',
     breaks: [{ caseId: 'shifted-anchors', requirement: '6.1' }],
     install: (page) =>
-      page.evaluate((emptyBlock) => {
+      page.evaluate((filledAttr) => {
         const rewrite = () => {
           const badge = document.querySelector('.timer__shift, .mini-bar__shift')
           if (badge === null || (badge.textContent ?? '') === '') return
           const first = document.querySelector('.timer__block, .mini-bar__block')
-          if (first !== null && first.style.background !== emptyBlock) {
-            first.style.background = emptyBlock
+          if (first !== null && first.hasAttribute(filledAttr)) {
+            first.removeAttribute(filledAttr)
           }
         }
         new globalThis.MutationObserver(rewrite).observe(document.body, {
@@ -1915,7 +1914,7 @@ const FAULTS = [
           attributes: true
         })
         rewrite()
-      }, EMPTY_BLOCK)
+      }, FILLED_ATTR)
   }
 ]
 

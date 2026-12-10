@@ -128,8 +128,8 @@ export function createPopupWindow(): BrowserWindow {
   })
 
   // Resizing the window never rescales the UI; the layout is fluid and the
-  // flexible slack above the theme picker absorbs height changes. The UI
-  // scale is controlled explicitly with Ctrl+scroll instead.
+  // flexible slack between the controls and the bottom edge absorbs height
+  // changes. The UI scale is controlled explicitly with Ctrl+scroll instead.
   win.webContents.on('zoom-changed', (_event, direction) => {
     if (!win) return
     // A zoom right after show may resize the window (min-size enforcement);

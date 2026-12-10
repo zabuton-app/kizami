@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { GITHUB_URL, THIRD_PARTY, type AboutInfo } from '../../shared/about'
 import { t, type MessageKey } from '../../shared/i18n'
 import { TimezoneSelect } from '../components/TimezoneSelect'
+import { useTheme, type AppearancePreference } from '../themes/ThemeProvider'
 import {
   SETTINGS_LIMITS,
   type Language,
@@ -9,6 +10,12 @@ import {
   type UpdateCheckResult,
   type UpdateStatus
 } from '../../shared/types'
+
+const APPEARANCE_OPTIONS: ReadonlyArray<readonly [AppearancePreference, MessageKey]> = [
+  ['light', 'settings.appearance.light'],
+  ['dark', 'settings.appearance.dark'],
+  ['system', 'settings.appearance.system']
+]
 
 interface SettingsViewProps {
   settings: Settings
@@ -279,6 +286,7 @@ export function SettingsView({
   onUpdate
 }: SettingsViewProps): React.JSX.Element {
   const unit = t(language, 'settings.minutesUnit')
+  const { families, familyId, setFamily, preference, setPreference } = useTheme()
 
   // The task name must not be a controlled mirror of `settings`: onUpdate
   // round-trips through IPC and writes the value back asynchronously, which
@@ -418,6 +426,41 @@ export function SettingsView({
             >
               English
             </button>
+          </div>
+        </div>
+
+        <div className="settings__row">
+          <label className="settings__label" htmlFor="settings-theme">
+            {t(language, 'settings.theme')}
+          </label>
+          <select
+            id="settings-theme"
+            className="tz-select"
+            value={familyId}
+            onChange={(event) => setFamily(event.target.value)}
+          >
+            {families.map((family) => (
+              <option key={family.id} value={family.id}>
+                {family.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="settings__row">
+          <span className="settings__label">{t(language, 'settings.appearance')}</span>
+          <div className="segmented">
+            {APPEARANCE_OPTIONS.map(([value, key]) => (
+              <button
+                key={value}
+                type="button"
+                className={`segmented__option ${preference === value ? 'segmented__option--active' : ''}`}
+                aria-pressed={preference === value}
+                onClick={() => setPreference(value)}
+              >
+                {t(language, key)}
+              </button>
+            ))}
           </div>
         </div>
 

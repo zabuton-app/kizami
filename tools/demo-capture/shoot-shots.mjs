@@ -13,18 +13,18 @@ const TRANSITION_MS = 500
 
 const SHOTS = {
   timer: { file: 'shot-timer.png', elapsedMs: ELAPSED_MS },
-  settings: { file: 'shot-settings.png', click: '.titlebar__gear' },
+  settings: { file: 'shot-settings.png', click: '.rail__settings' },
   mini: { file: 'shot-mini.png', elapsedMs: ELAPSED_MS, click: '.titlebar__mini' },
   clock: {
     file: 'shot-clock.png',
     // Pick a comparison city first so the clock shows both rows, then flip
     // the popup into clock mode where the preset timer buttons are visible.
     async drive(page) {
-      await page.click('.titlebar__gear')
-      await page.selectOption('.tz-select', 'America/New_York')
-      await page.click('.titlebar__gear')
+      await page.click('.rail__settings')
+      await page.selectOption('.tz-select:not(#settings-theme)', 'America/New_York')
+      await page.click('.rail__settings')
       await sleep(TRANSITION_MS)
-      await page.click('.titlebar__clock')
+      await page.click('.rail__clock')
       // The pair class appears only once the comparison row renders, so this
       // fails loudly if the city did not stick instead of shooting one row.
       await page.waitForSelector('.timer__rows--pair')

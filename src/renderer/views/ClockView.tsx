@@ -2,26 +2,39 @@ import { Fragment, useEffect, useState } from 'react'
 import { buildClockRows, DAY_BLOCKS, DAY_MS, formatShiftLabel, msIntoDay } from '../../shared/clock'
 import type { ClockTimerPresetId, ClockTimerSnapshot } from '../../shared/clock-timer'
 import { t } from '../../shared/i18n'
-import type { ThemeId } from '../../shared/themes'
 import { filledBlocks } from '../../shared/timer-logic'
 import { TIMEZONE_OPTIONS, type SecondaryTimeZone } from '../../shared/timezones'
 import { type ClockFormat, type Language, type TimerSnapshot } from '../../shared/types'
 import type { ClockShiftProps } from '../App'
 import { ClockTimerControls, ClockTimerPresets } from '../components/ClockTimerControls'
-import { ThemePicker } from '../components/ThemePicker'
+import { BIG_TIME, ProgressBlocks, TaskLine, VIEW_ROOT, ViewHeader } from '../components/ViewParts'
+import { cn } from '../lib/utils'
 
-const PALETTE_SIZE = 3
+/**
+ * The time's size by what it has to fit: the timer view's size for one
+ * `hh:mm` row, smaller for the seconds, and smaller again when two rows share
+ * the width with their labels and offsets. All scale with the panel width
+ * (cqi of the view), so nothing overflows at the minimum window width.
+ */
+const TIME_SIZE = {
+  single: {
+    hhmm: 'text-[clamp(2.5rem,26cqi,4.5rem)]',
+    hhmmss: 'text-[clamp(1.75rem,19cqi,3.5rem)]'
+  },
+  pair: {
+    hhmm: 'text-[clamp(1.25rem,13cqi,2.5rem)]',
+    hhmmss: 'text-[clamp(1rem,11cqi,2rem)]'
+  }
+} as const
 
 interface ClockViewProps {
   snapshot: TimerSnapshot
   language: Language
-  theme: ThemeId
   sessionsPerCycle: number
   clockFormat: ClockFormat
   secondaryTimeZone: SecondaryTimeZone
   clockTimer: ClockTimerSnapshot | null
   shift: ClockShiftProps
-  onSelectTheme: (theme: ThemeId) => void
   onStartClockTimer: (preset: ClockTimerPresetId) => void
   onToggleClockTimer: () => void
   onResetClockTimer: () => void
@@ -31,7 +44,7 @@ interface ClockViewProps {
 
 /**
  * Clock mode's normal-window view. It mirrors the timer view's layout — the
- * header, card, controls, task line and theme picker all stay in place —
+ * header, card, controls and task line all stay in place —
  * while the card shows the time of day and how much of the 24-hour day has
  * passed. Where the timer view has start/skip, clock mode offers its own
  * countdown timer: preset buttons, and a remaining readout with a cancel
@@ -42,13 +55,11 @@ interface ClockViewProps {
 export function ClockView({
   snapshot,
   language,
-  theme,
   sessionsPerCycle,
   clockFormat,
   secondaryTimeZone,
   clockTimer,
   shift,
-  onSelectTheme,
   onStartClockTimer,
   onToggleClockTimer,
   onResetClockTimer,
@@ -136,26 +147,22 @@ export function ClockView({
 
   const taskName = snapshot.taskName || t(language, 'timer.defaultTask')
 
-  const rowsClass = [
-    'timer__rows',
-    rows.length > 1 ? 'timer__rows--pair' : '',
-    shift.shiftHours === 0 ? '' : 'timer__rows--shifted'
-  ]
-    .filter((name) => name !== '')
-    .join(' ')
+  const pair = rows.length > 1
+  const shifted = shift.shiftHours !== 0
 
   return (
-    <div className="timer">
-      <div className="timer__header">
-        <span className="timer__phase">{t(language, 'clock.mode')}</span>
-        <span className="timer__session">
-          {snapshot.session} / {sessionsPerCycle}
-        </span>
-      </div>
+    <div className={VIEW_ROOT}>
+      <ViewHeader
+        phase={t(language, 'clock.mode')}
+        session={snapshot.session}
+        sessionsPerCycle={sessionsPerCycle}
+      />
       {/* The card is the shift surface: focusable so the keyboard reaches it
-          (7.1), and grouped so its rows are announced as one thing (7.2). */}
+          (7.1), and grouped so its rows are announced as one thing (7.2).
+          The top padding is the shift badge's line, so showing it never moves
+          the clock. The auto margins center it in the free height. */}
       <div
-        className="timer__card timer__card--clock"
+        className="timer__card timer__card--clock relative my-auto flex flex-col items-center justify-center gap-5 self-stretch rounded-card pb-3 pt-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
         role="group"
         tabIndex={0}
         aria-label={clockLabel}
@@ -178,44 +185,57 @@ export function ClockView({
             rather than once per second, so announcing it costs nothing, while
             announcing the clock itself would talk over everything. It is
             rendered even when empty — a live region has to be in the document
-            before the change for assistive technology to observe it — and the
-            empty pill is collapsed to nothing by the stylesheet (4.3). */}
-        <span className="timer__shift" aria-live="polite">
+            before the change for assistive technology to observe it — so the
+            empty badge only drops its padding and fill (4.3). */}
+        <span
+          className="timer__shift absolute right-1 top-1 rounded-item bg-primary/15 px-1.5 py-0.5 text-2xs font-medium text-fg tabular-nums empty:bg-transparent empty:p-0"
+          aria-live="polite"
+        >
           {shiftLabel}
         </span>
-        <div className={rowsClass}>
+        {/* Shifted rows read as "not now" before the badge is read at all
+            (4.2). The padding is there in both states, so the tint and the
+            dashed edge appear without moving the rows. */}
+        <div
+          className={cn(
+            'timer__rows max-w-full rounded-card px-3 py-2',
+            pair
+              ? 'timer__rows--pair grid grid-cols-[minmax(0,auto)_auto_auto] items-baseline justify-center gap-x-2 gap-y-1'
+              : 'flex flex-col items-center',
+            shifted && 'timer__rows--shifted bg-primary/15 outline-1 outline-dashed outline-primary'
+          )}
+        >
           {rows.map((row) => (
             // Fragments rather than a wrapper element: the two-row layout is a
             // grid over the labels and the times, so the cells have to be
             // direct children for the times to line up.
             <Fragment key={row.key}>
-              {row.label !== null && <span className="timer__row-label">{row.label}</span>}
-              <div className="timer__time">{row.time}</div>
+              {row.label !== null && (
+                <span className="timer__row-label truncate text-right text-xs text-muted">
+                  {row.label}
+                </span>
+              )}
+              <div className={cn(BIG_TIME, TIME_SIZE[pair ? 'pair' : 'single'][clockFormat])}>
+                {row.time}
+              </div>
               {/* Rendered on both rows so the grid stays rectangular and the
                   times keep lining up; the home row is the datum, so its cell
                   is empty rather than reading "0:00" against itself. */}
-              {row.label !== null && <span className="timer__row-offset">{row.offset ?? ''}</span>}
+              {row.label !== null && (
+                <span className="timer__row-offset whitespace-nowrap text-xs text-muted tabular-nums">
+                  {row.offset ?? ''}
+                </span>
+              )}
             </Fragment>
           ))}
         </div>
-        <div className="timer__blocks">
-          {Array.from({ length: DAY_BLOCKS }, (_, i) => (
-            <span
-              key={i}
-              className="timer__block"
-              style={{
-                background:
-                  i < dayBlocks ? `var(--palette-${(i % PALETTE_SIZE) + 1})` : 'var(--empty)'
-              }}
-            />
-          ))}
-        </div>
+        <ProgressBlocks count={DAY_BLOCKS} filled={dayBlocks} />
       </div>
       {/* Presets on the first row, and below them — only once a timer
           exists — its readout and controls. The height floor
           (WINDOW_MIN_CONTENT_HEIGHT) is measured with both rows showing, so
-          the theme picker stays on screen at the minimum window height. */}
-      <div className="ctimer">
+          the task line stays on screen at the minimum window height. */}
+      <div className="ctimer @container flex flex-col items-center gap-2 self-stretch">
         <ClockTimerPresets variant="window" language={language} onStart={onStartClockTimer} />
         <ClockTimerControls
           variant="window"
@@ -227,10 +247,7 @@ export function ClockView({
           onDismiss={onDismissClockTimer}
         />
       </div>
-      <div className="timer__task">
-        {t(language, 'timer.taskLabel')}: {taskName}
-      </div>
-      <ThemePicker language={language} theme={theme} onSelect={onSelectTheme} />
+      <TaskLine label={t(language, 'timer.taskLabel')} task={taskName} />
     </div>
   )
 }
