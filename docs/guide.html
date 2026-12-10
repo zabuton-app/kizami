@@ -211,6 +211,7 @@
         <li><a href="#tray">The tray icon and quitting</a></li>
         <li><a href="#notifications">Notifications</a></li>
         <li><a href="#settings">Settings</a></li>
+        <li><a href="#themes">Themes and custom CSS</a></li>
         <li><a href="#updates">Updates</a></li>
         <li><a href="#data">Where your data lives</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -320,9 +321,9 @@
         Click the <strong>clock button</strong> in the popup's title bar to turn the popup into a
         clock. The layout stays the same — only the readout changes: the header reads
         <strong>Clock Mode</strong>, the big number shows the current time of day, and the progress
-        blocks fill as the day goes by — empty at midnight, half full at noon. The theme picker
-        keeps working, the pomodoro timer keeps running in the background and phase notifications
-        still arrive; click the button again to get back to the timer.
+        blocks fill as the day goes by — empty at midnight, half full at noon. The pomodoro timer
+        keeps running in the background and phase notifications still arrive; click the button again
+        to get back to the timer.
       </p>
       <ul>
         <li>
@@ -432,6 +433,36 @@
           </td>
         </tr>
         <tr>
+          <td>Theme</td>
+          <td>
+            The color theme: a built-in theme (Gruvbox is the default), or one of your CSS themes,
+            listed after them under <strong>CSS themes</strong> — see
+            <a href="#themes">Themes and custom CSS</a>.
+          </td>
+        </tr>
+        <tr>
+          <td>CSS themes</td>
+          <td>
+            <strong>Open themes folder</strong> opens the folder kizami reads CSS themes from; its
+            path is shown underneath.
+          </td>
+        </tr>
+        <tr>
+          <td>custom.css</td>
+          <td>
+            A switch that applies your own stylesheet on top of the theme, and
+            <strong>Open file</strong>, which creates it from a commented template if it does not
+            exist yet and opens it.
+          </td>
+        </tr>
+        <tr>
+          <td>Appearance</td>
+          <td>
+            Light, Dark, or System (follow your computer's setting). The theme switches to its light
+            or dark variant.
+          </td>
+        </tr>
+        <tr>
           <td>Icon</td>
           <td>Switches the tray icon between the 刻 logo and the original tomato.</td>
         </tr>
@@ -448,6 +479,46 @@
         </tr>
       </table>
 
+      <h2 id="themes">Themes and custom CSS</h2>
+      <p>
+        Besides the built-in themes, kizami can apply a <strong>CSS theme</strong> — a single
+        <code>.css</code> file — and your own <strong>custom.css</strong> on top of it. Changes to
+        either file show up as soon as you save it, without restarting.
+      </p>
+      <ul>
+        <li>
+          To install a CSS theme, press <strong>Open themes folder</strong> in Settings, put the
+          <code>.css</code> file there, and pick it from the <strong>Theme</strong> list. Picking a
+          built-in theme again turns it off.
+        </li>
+        <li>
+          To use custom.css, turn on its switch in Settings and press <strong>Open file</strong>.
+          kizami never overwrites a file that is already there.
+        </li>
+        <li>
+          The candy-pop look kizami started with is available as the
+          <a href="https://github.com/zabuton-app/kizami/tree/main/docs/themes">Candy themes</a>
+          (Candy, Strawberry Milk, Melon Soda and Grape Gummy, each with Night Pudding as its dark
+          variant). If you were using one of the old candy themes, kizami installed and picked the
+          matching file for you once, the first time this version started.
+        </li>
+        <li>
+          Themes cannot load anything from the internet: fonts and images have to be installed on
+          your computer or embedded in the file.
+        </li>
+      </ul>
+      <div class="card tip">
+        <strong>If a theme breaks the window.</strong> A stylesheet can hide anything, including the
+        settings. Delete or rename the theme file in the themes folder, or turn custom.css off (or
+        delete or rename it), and kizami goes back to normal. Only use themes from sources you
+        trust.
+      </div>
+      <p>
+        Writing a theme of your own? The
+        <a href="https://github.com/zabuton-app/kizami/blob/main/docs/theming.md">theming guide</a>
+        lists the color variables and the parts of the window a stylesheet can target.
+      </p>
+
       <h2 id="updates">Updates</h2>
       <p>
         kizami can check
@@ -460,19 +531,27 @@
 
       <h2 id="data">Where your data lives</h2>
       <p>
-        Everything kizami stores lives in two small JSON files in the app-data folder (location
-        shown for Linux; on Windows it's under <code>%APPDATA%</code>, on macOS under
+        Everything kizami stores lives in the app-data folder (location shown for Linux; on Windows
+        it's under <code>%APPDATA%</code>, on macOS under
         <code>~/Library/Application Support</code>):
       </p>
       <ul>
         <li>
           <code>~/.config/kizami/settings.json</code> — durations, sessions per cycle, auto-start,
-          time display, clock mode and its format, the comparison city, task name, language, theme,
-          and window mode.
+          time display, clock mode and its format, the comparison city, task name, language, the
+          picked CSS theme, whether custom.css is on, and window mode.
+        </li>
+        <li>
+          <code>~/.config/kizami/themes/</code> and <code>~/.config/kizami/custom.css</code> — your
+          CSS themes and your own stylesheet, if you added any.
         </li>
         <li>
           <code>~/.config/kizami/update.json</code> — update-check state: whether the automatic
           check is on, the version you chose to skip, and when the last check ran.
+        </li>
+        <li>
+          The built-in theme and the appearance are kept in the window's own storage, in the same
+          folder.
         </li>
       </ul>
       <p>

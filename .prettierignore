@@ -10,4 +10,13 @@ src/renderer/lib/utils.ts
 # Copied verbatim from meguri (guideline 04).
 src/renderer/themes/
 src/renderer/public/theme-boot.js
+src/renderer/hooks/useAppearanceAttribute.ts
 tests/unit/themes/
+# Copied from meguri (guideline 04 CSS themes); only imports, the logger and
+# the custom.css template text differ.
+src/main/watch-directory.ts
+src/main/css-themes.ts
+src/main/custom-css.ts
+tests/unit/main/css-themes.test.ts
+tests/unit/main/custom-css.test.ts
+tests/unit/main/watch-directory.test.ts

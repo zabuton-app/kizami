@@ -2,6 +2,8 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { ClockTimerSnapshot } from '../shared/clock-timer'
 import {
   IPC,
+  type CssThemesState,
+  type CustomCssChanged,
   type Settings,
   type KizamiApi,
   type TimerSnapshot,
@@ -38,7 +40,16 @@ const api: KizamiApi = {
   cancelClockTimer: () => ipcRenderer.invoke(IPC.clockTimerCancel),
   dismissClockTimer: () => ipcRenderer.invoke(IPC.clockTimerDismiss),
   onClockTimerSnapshot: (callback) =>
-    subscribe<ClockTimerSnapshot>(IPC.clockTimerSnapshot, callback)
+    subscribe<ClockTimerSnapshot>(IPC.clockTimerSnapshot, callback),
+  getCssThemes: () => ipcRenderer.invoke(IPC.cssThemesGet),
+  selectCssTheme: (file) => ipcRenderer.invoke(IPC.cssThemesSelect, file),
+  openCssThemesFolder: () => ipcRenderer.invoke(IPC.cssThemesOpenFolder),
+  installBundledCssTheme: (theme) => ipcRenderer.invoke(IPC.cssThemesInstallBundled, theme),
+  onCssThemesChanged: (callback) => subscribe<CssThemesState>(IPC.cssThemesChanged, callback),
+  getCustomCss: () => ipcRenderer.invoke(IPC.customCssGet),
+  setCustomCssEnabled: (enabled) => ipcRenderer.invoke(IPC.customCssSetEnabled, enabled),
+  openCustomCss: () => ipcRenderer.invoke(IPC.customCssOpen),
+  onCustomCssChanged: (callback) => subscribe<CustomCssChanged>(IPC.customCssChanged, callback)
 }
 
 contextBridge.exposeInMainWorld('kizami', api)

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const CHECKS = ['mini-bar-width', 'clock-shift', 'clock-mode-intact']
+const CHECKS = ['mini-bar-width', 'clock-shift', 'clock-mode-intact', 'css-themes']
 
 /**
  * xvfb-run defaults to a 640x480 screen at 8-bit depth, which is smaller than

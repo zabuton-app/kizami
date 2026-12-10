@@ -21,6 +21,10 @@ import { shortcutFor } from './shortcuts'
 import { AppShell } from './components/AppShell'
 import { KizamiRail, type RailItem } from './components/KizamiRail'
 import { TitleBar } from './components/TitleBar'
+import { useAppearanceAttribute } from './hooks/useAppearanceAttribute'
+import { useCandyMigration } from './hooks/useCandyMigration'
+import { useCssThemes } from './hooks/useCssThemes'
+import { useCustomCss } from './hooks/useCustomCss'
 import { ROUTES } from './routes'
 import { ClockView } from './views/ClockView'
 import { MiniClockView } from './views/MiniClockView'
@@ -118,6 +122,14 @@ export function App(): React.JSX.Element | null {
   // The countdown lives in the main process; this is only its latest
   // display snapshot, so hiding or swapping the window never touches it.
   const [clockTimer, setClockTimer] = useState<ClockTimerSnapshot | null>(null)
+  // The user stylesheets, in the order they apply: the CSS theme, then
+  // custom.css. Mounted here, once, since App outlives every view; the
+  // settings view gets their state and controls as props.
+  useAppearanceAttribute()
+  const cssThemes = useCssThemes()
+  const customCss = useCustomCss()
+  // Moves a user of an old built-in candy theme to its CSS theme, once.
+  useCandyMigration(settings, setSettings)
 
   useEffect(() => {
     void window.kizami.getSnapshot().then(setSnapshot)
@@ -376,6 +388,8 @@ export function App(): React.JSX.Element | null {
             <SettingsView
               settings={settings}
               language={language}
+              cssThemes={cssThemes}
+              customCss={customCss}
               onUpdate={(patch) => void window.kizami.updateSettings(patch).then(setSettings)}
             />
           )

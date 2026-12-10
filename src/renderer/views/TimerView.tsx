@@ -46,22 +46,23 @@ export function TimerView({
   const taskName = snapshot.taskName || t(language, 'timer.defaultTask')
 
   return (
-    <div className={VIEW_ROOT}>
+    <div data-slot="timer-view" className={VIEW_ROOT}>
       <ViewHeader
         phase={t(language, PHASE_KEY[snapshot.phase])}
         session={snapshot.session}
         sessionsPerCycle={sessionsPerCycle}
       />
       <div className="timer__card my-auto flex flex-col items-center justify-center gap-5 self-stretch">
-        <div className={cn(BIG_TIME, 'text-[clamp(2.5rem,26cqi,4.5rem)]')}>
+        <div data-slot="time-display" className={cn(BIG_TIME, 'text-[clamp(2.5rem,26cqi,4.5rem)]')}>
           {formatTime(displaySec(snapshot.remainingSec, snapshot.totalSec, timeDisplay))}
         </div>
         <ProgressBlocks count={PROGRESS_BLOCKS} filled={snapshot.filledBlocks} />
       </div>
-      <div className="timer__buttons flex gap-2">
+      <div data-slot="view-controls" className="timer__buttons flex gap-2">
         <button
           type="button"
           className={cn(BUTTON, 'bg-primary px-6 text-primary-foreground hover:bg-primary/90')}
+          data-variant="primary"
           aria-keyshortcuts={SHORTCUT_KEYS.toggle}
           title={withShortcutHint(toggleLabel, SHORTCUT_KEYS.toggle)}
           onClick={onToggle}
@@ -71,6 +72,7 @@ export function TimerView({
         <button
           type="button"
           className={cn(BUTTON, 'border border-border-strong px-4 text-fg hover:bg-fg/10')}
+          data-variant="outline"
           aria-keyshortcuts={SHORTCUT_KEYS.skip}
           title={withShortcutHint(t(language, 'timer.skip'), SHORTCUT_KEYS.skip)}
           onClick={onSkip}

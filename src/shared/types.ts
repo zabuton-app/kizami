@@ -45,7 +45,22 @@ export interface Settings {
   clockMode: boolean
   clockFormat: ClockFormat
   secondaryTimeZone: SecondaryTimeZone
+  /**
+   * File name of the picked CSS theme in `<userData>/themes/`, or null for
+   * none. Changed only through `selectCssTheme`, never by a settings patch.
+   */
+  cssTheme: string | null
+  /** Whether `<userData>/custom.css` is applied. Changed only through `setCustomCssEnabled`. */
+  customCss: boolean
+  /**
+   * One-time move of a candy-color user to the Candy CSS theme (#25):
+   * 'pending' for settings stored before the field existed, 'done' otherwise.
+   * A settings patch can set it to 'done' but never back to 'pending'.
+   */
+  candyMigration: CandyMigration
 }
+
+export type CandyMigration = 'pending' | 'done'
 
 export const SETTINGS_LIMITS = {
   workMinutes: { min: 5, max: 60 },
@@ -70,7 +85,10 @@ export const DEFAULT_SETTINGS: Settings = {
   timeDisplay: DEFAULT_TIME_DISPLAY,
   clockMode: false,
   clockFormat: DEFAULT_CLOCK_FORMAT,
-  secondaryTimeZone: null
+  secondaryTimeZone: null,
+  cssTheme: null,
+  customCss: false,
+  candyMigration: 'done'
 }
 
 /** Design size of the popup window; the renderer scales down from this. */
@@ -207,8 +225,51 @@ export const IPC = {
   clockTimerReset: 'clockTimer:reset',
   clockTimerCancel: 'clockTimer:cancel',
   clockTimerDismiss: 'clockTimer:dismiss',
-  clockTimerSnapshot: 'clockTimer:snapshot'
+  clockTimerSnapshot: 'clockTimer:snapshot',
+  cssThemesGet: 'cssThemes:get',
+  cssThemesSelect: 'cssThemes:select',
+  cssThemesOpenFolder: 'cssThemes:openFolder',
+  cssThemesInstallBundled: 'cssThemes:installBundled',
+  cssThemesChanged: 'cssThemes:changed',
+  customCssGet: 'customCss:get',
+  customCssSetEnabled: 'customCss:setEnabled',
+  customCssOpen: 'customCss:open',
+  customCssChanged: 'customCss:changed'
 } as const
+
+/** One file in <userData>/themes. */
+export interface CssThemeEntry {
+  /** File name inside the themes directory, e.g. "cyberpunk.css". */
+  file: string
+  /** From a leading `@name` comment, else the file name without .css. */
+  name: string
+}
+
+/** CSS theme files the user can pick, and the picked one's contents. */
+export interface CssThemesState {
+  /** Sorted by display name. */
+  themes: CssThemeEntry[]
+  /** The picked file, or null for none (also while the file is missing). */
+  selected: string | null
+  /** Contents of the picked file; null when none is picked. */
+  css: string | null
+  /** Absolute path of the themes folder. */
+  dir: string
+}
+
+/** The user stylesheet: whether it is on, where it lives, and what it holds. */
+export interface CustomCssState {
+  enabled: boolean
+  /** Absolute path of custom.css, shown so the user knows where to look. */
+  path: string
+  /** File contents; null while disabled or when the file does not exist. */
+  css: string | null
+}
+
+/** Payload of the customCss:changed event. */
+export interface CustomCssChanged {
+  css: string | null
+}
 
 /** API surface exposed to the renderer via the preload bridge. */
 export interface KizamiApi {
@@ -240,4 +301,20 @@ export interface KizamiApi {
   cancelClockTimer(): Promise<ClockTimerSnapshot>
   dismissClockTimer(): Promise<ClockTimerSnapshot>
   onClockTimerSnapshot(callback: (snapshot: ClockTimerSnapshot) => void): () => void
+  getCssThemes(): Promise<CssThemesState>
+  /** Rejects a file that is not a plain theme file name in the current listing. */
+  selectCssTheme(file: string | null): Promise<CssThemesState>
+  openCssThemesFolder(): Promise<void>
+  /**
+   * Copies the bundled Candy file for an old candy theme into the themes
+   * folder (keeping a file already there under that name) and picks it.
+   * Rejects an id that is not one of the five candy themes.
+   */
+  installBundledCssTheme(theme: ThemeId): Promise<CssThemesState>
+  onCssThemesChanged(callback: (state: CssThemesState) => void): () => void
+  getCustomCss(): Promise<CustomCssState>
+  setCustomCssEnabled(enabled: boolean): Promise<CustomCssState>
+  /** Creates custom.css from the template if missing (never overwrites), then opens it. */
+  openCustomCss(): Promise<void>
+  onCustomCssChanged(callback: (change: CustomCssChanged) => void): () => void
 }

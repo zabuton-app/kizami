@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyMainSettingsUpdate,
   applySettingsUpdate,
   asSecondaryTimeZone,
   detectLanguage,
@@ -22,7 +23,10 @@ const current: Settings = {
   timeDisplay: 'elapsed',
   clockMode: true,
   clockFormat: 'hhmmss',
-  secondaryTimeZone: 'America/New_York'
+  secondaryTimeZone: 'America/New_York',
+  cssTheme: 'cyberpunk.css',
+  customCss: true,
+  candyMigration: 'pending'
 }
 
 describe('sanitizeSettings', () => {
@@ -54,7 +58,8 @@ describe('sanitizeSettings', () => {
       taskName: 42,
       language: 'fr'
     })
-    expect(result).toEqual(DEFAULT_SETTINGS)
+    // A stored object without candyMigration predates #25, hence 'pending'.
+    expect(result).toEqual({ ...DEFAULT_SETTINGS, candyMigration: 'pending' })
   })
 
   it('truncates over-long task names', () => {
@@ -225,6 +230,52 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings({ sessionsPerCycle: null }).sessionsPerCycle).toBe(4)
   })
 
+  it('marks the candy migration pending for settings stored before the field existed', () => {
+    expect(
+      sanitizeSettings({ theme: 'candy', workMinutes: 25 }, DEFAULT_SETTINGS).candyMigration
+    ).toBe('pending')
+  })
+
+  it('starts a new install with the candy migration done', () => {
+    expect(sanitizeSettings(undefined, DEFAULT_SETTINGS).candyMigration).toBe('done')
+  })
+
+  it('keeps a stored candy migration state', () => {
+    expect(sanitizeSettings({ candyMigration: 'done' }).candyMigration).toBe('done')
+    expect(sanitizeSettings({ candyMigration: 'pending' }).candyMigration).toBe('pending')
+  })
+
+  it('treats a corrupted stored candy migration state as pending', () => {
+    expect(sanitizeSettings({ candyMigration: 'later' }).candyMigration).toBe('pending')
+  })
+
+  it('keeps a plain CSS theme file name and drops anything else', () => {
+    expect(sanitizeSettings({ cssTheme: 'a.css' }).cssTheme).toBe('a.css')
+    expect(sanitizeSettings({ cssTheme: '../x.css' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: 'a/b.css' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: 'a\\b.css' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: 'x.txt' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: '.css' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: '' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: `${'a'.repeat(251)}.css` }).cssTheme).toBe(
+      `${'a'.repeat(251)}.css`
+    )
+    expect(sanitizeSettings({ cssTheme: `${'a'.repeat(252)}.css` }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: 3 }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: null }, current).cssTheme).toBeNull()
+  })
+
+  it('has no CSS theme picked when the field is missing', () => {
+    expect(sanitizeSettings({ workMinutes: 30 }).cssTheme).toBeNull()
+  })
+
+  it('treats anything but true as custom.css off', () => {
+    expect(sanitizeSettings({ customCss: true }).customCss).toBe(true)
+    expect(sanitizeSettings({ customCss: 'yes' }).customCss).toBe(false)
+    expect(sanitizeSettings({ customCss: 1 }).customCss).toBe(false)
+    expect(sanitizeSettings({ workMinutes: 30 }).customCss).toBe(false)
+  })
+
   it('defaults sessions per cycle to 4 when the field is missing (pre-feature settings file)', () => {
     const result = sanitizeSettings({ workMinutes: 30, theme: 'melonSoda' })
     expect(result.sessionsPerCycle).toBe(4)
@@ -337,9 +388,41 @@ describe('applySettingsUpdate', () => {
     expect(applySettingsUpdate(current, { sessionsPerCycle: 99 }).sessionsPerCycle).toBe(10)
   })
 
+  it('ignores cssTheme and customCss in a patch (they have their own IPC)', () => {
+    const result = applySettingsUpdate(current, {
+      cssTheme: 'other.css',
+      customCss: false,
+      workMinutes: 45
+    })
+    expect(result).toEqual({ ...current, workMinutes: 45 })
+    expect(applySettingsUpdate(current, { cssTheme: null }).cssTheme).toBe('cyberpunk.css')
+  })
+
+  it('lets a patch finish the candy migration', () => {
+    expect(applySettingsUpdate(current, { candyMigration: 'done' }).candyMigration).toBe('done')
+  })
+
+  it('never lets a patch restart the candy migration', () => {
+    const done: Settings = { ...current, candyMigration: 'done' }
+    expect(applySettingsUpdate(done, { candyMigration: 'pending' }).candyMigration).toBe('done')
+    expect(applySettingsUpdate(done, { candyMigration: 'bogus' }).candyMigration).toBe('done')
+  })
+
   it('round-trips an updated theme through the sanitizer unchanged', () => {
     const updated = applySettingsUpdate(current, { theme: 'nightPudding' })
     expect(sanitizeSettings(updated)).toEqual(updated)
+  })
+})
+
+describe('applyMainSettingsUpdate', () => {
+  it('sets the CSS theme pick and the custom.css switch', () => {
+    const result = applyMainSettingsUpdate(current, { cssTheme: 'other.css', customCss: false })
+    expect(result).toEqual({ ...current, cssTheme: 'other.css', customCss: false })
+    expect(applyMainSettingsUpdate(current, { cssTheme: null }).cssTheme).toBeNull()
+  })
+
+  it('still drops a CSS theme pick that is not a plain file name', () => {
+    expect(applyMainSettingsUpdate(current, { cssTheme: '../x.css' }).cssTheme).toBeNull()
   })
 })
 

@@ -198,6 +198,24 @@ body {
   font-size: 13px;
 }
 
+/* A file or folder path under its row: small, and selectable so it can be
+   copied into a file manager. */
+.settings__path {
+  margin-top: -8px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* An open button with its inline error, or the custom.css controls. */
+.settings__open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .stepper {
   display: flex;
   align-items: center;

@@ -1,10 +1,22 @@
 import { app, ipcMain, shell, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
+import fs from 'node:fs'
+import path from 'node:path'
 import { ABOUT_URLS, type AboutInfo } from '../shared/about'
 import { isClockTimerPresetId } from '../shared/clock-timer'
-import { IPC } from '../shared/types'
+import { isCssThemeFileName } from '../shared/css-theme-file'
+import {
+  IPC,
+  type CssThemesState,
+  type CustomCssChanged,
+  type CustomCssState
+} from '../shared/types'
 import { isAllowedReleaseUrl, msStoreProductUrl } from '../shared/update-state'
 import { isComparableVersion } from '../shared/version'
+import { installBundledTheme } from './bundled-themes'
 import type { ClockTimerEngine } from './clock-timer-engine'
+import { CSS_THEMES_DIR, listCssThemes, readCssTheme, watchCssThemes } from './css-themes'
+import { CUSTOM_CSS_FILE, ensureCustomCssFile, readCustomCss, watchCustomCss } from './custom-css'
+import { openDetached } from './open-detached'
 import { APP_RENDERER_ORIGIN, applyMiniMode } from './popup-window'
 import type { SettingsStore } from './settings-store'
 import type { TimerEngine } from './timer-engine'
@@ -233,4 +245,129 @@ export function registerIpc(
     popup.webContents.send(IPC.timerSnapshot, engine.snapshot())
     popup.webContents.send(IPC.clockTimerSnapshot, clockTimer.snapshot())
   })
+}
+
+/**
+ * CSS themes (`<userData>/themes/`) and custom.css (`<userData>/custom.css`),
+ * ported from meguri's electron/ipc/{cssThemes,customCss}.ts. The themes
+ * watcher runs for the whole session, because a file added while no theme is
+ * picked still has to show up in the list; the custom.css watcher runs only
+ * while the stylesheet is on. Returns a function that stops both, for quit.
+ */
+export function registerUserCssIpc(
+  settingsStore: SettingsStore,
+  popup: BrowserWindow,
+  userData: string
+): () => void {
+  const themesDir = path.join(userData, CSS_THEMES_DIR)
+  const customCssFile = path.join(userData, CUSTOM_CSS_FILE)
+
+  // Pushed whether or not the popup is visible: the styles must be current
+  // when it is next shown, and nothing re-syncs them on 'show'.
+  const send = (channel: string, payload: unknown): void => {
+    if (!popup.isDestroyed()) popup.webContents.send(channel, payload)
+  }
+
+  const themesState = (): CssThemesState => {
+    const themes = listCssThemes(themesDir)
+    const stored = settingsStore.get().cssTheme
+    // A picked file that is gone reads as none, and comes back by itself if
+    // the file does: the stored choice is left as it is.
+    const selected = stored && themes.some((t) => t.file === stored) ? stored : null
+    return {
+      themes,
+      selected,
+      css: selected ? readCssTheme(themesDir, selected) : null,
+      dir: themesDir
+    }
+  }
+
+  const customCssState = (): CustomCssState => {
+    const enabled = settingsStore.get().customCss
+    return { enabled, path: customCssFile, css: enabled ? readCustomCss(customCssFile) : null }
+  }
+
+  const selectTheme = (file: string | null): CssThemesState => {
+    const next = settingsStore.updateFromMain({ cssTheme: file })
+    send(IPC.settingsChanged, next)
+    return themesState()
+  }
+
+  const stopThemesWatch = watchCssThemes(themesDir, () => send(IPC.cssThemesChanged, themesState()))
+
+  let stopCustomCssWatch: (() => void) | null = null
+  const syncCustomCssWatch = (enabled: boolean): void => {
+    if (enabled && !stopCustomCssWatch) {
+      stopCustomCssWatch = watchCustomCss(customCssFile, () => {
+        const change: CustomCssChanged = { css: readCustomCss(customCssFile) }
+        send(IPC.customCssChanged, change)
+      })
+    } else if (!enabled && stopCustomCssWatch) {
+      stopCustomCssWatch()
+      stopCustomCssWatch = null
+    }
+  }
+  syncCustomCssWatch(settingsStore.get().customCss)
+
+  ipcMain.handle(IPC.cssThemesGet, (event) => {
+    assertTrustedSender(event, popup)
+    return themesState()
+  })
+
+  // The file name crosses from the renderer: it must be a plain theme file
+  // name (no directory part) and one of the files listed right now.
+  ipcMain.handle(IPC.cssThemesSelect, (event, file: unknown) => {
+    assertTrustedSender(event, popup)
+    if (
+      file !== null &&
+      (!isCssThemeFileName(file) || !listCssThemes(themesDir).some((t) => t.file === file))
+    ) {
+      throw new Error('no such theme file')
+    }
+    return selectTheme(file)
+  })
+
+  // The one-time move off the old built-in candy themes (kizami#25). The id
+  // crosses from the renderer, so bundledTheme rejects anything but the five
+  // candy theme ids. A file already in the folder under that name is kept.
+  // The caller is not the themes hook, and a kept file stirs no watch event,
+  // so the new state is pushed as well as returned.
+  ipcMain.handle(IPC.cssThemesInstallBundled, (event, theme: unknown) => {
+    assertTrustedSender(event, popup)
+    const state = selectTheme(installBundledTheme(themesDir, theme))
+    send(IPC.cssThemesChanged, state)
+    return state
+  })
+
+  ipcMain.handle(IPC.cssThemesOpenFolder, (event) => {
+    assertTrustedSender(event, popup)
+    fs.mkdirSync(themesDir, { recursive: true })
+    openDetached(themesDir)
+  })
+
+  ipcMain.handle(IPC.customCssGet, (event) => {
+    assertTrustedSender(event, popup)
+    return customCssState()
+  })
+
+  ipcMain.handle(IPC.customCssSetEnabled, (event, enabled: unknown) => {
+    assertTrustedSender(event, popup)
+    if (typeof enabled !== 'boolean') throw new Error('enabled must be a boolean')
+    const next = settingsStore.updateFromMain({ customCss: enabled })
+    syncCustomCssWatch(next.customCss)
+    send(IPC.settingsChanged, next)
+    return customCssState()
+  })
+
+  // Creates the file from the template only when it is missing; never overwrites.
+  ipcMain.handle(IPC.customCssOpen, (event) => {
+    assertTrustedSender(event, popup)
+    ensureCustomCssFile(customCssFile)
+    openDetached(customCssFile)
+  })
+
+  return () => {
+    stopThemesWatch()
+    syncCustomCssWatch(false)
+  }
 }

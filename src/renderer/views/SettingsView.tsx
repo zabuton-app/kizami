@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { GITHUB_URL, THIRD_PARTY, type AboutInfo } from '../../shared/about'
 import { t, type MessageKey } from '../../shared/i18n'
 import { TimezoneSelect } from '../components/TimezoneSelect'
+import type { CssThemes } from '../hooks/useCssThemes'
+import type { CustomCss } from '../hooks/useCustomCss'
 import { useTheme, type AppearancePreference } from '../themes/ThemeProvider'
 import {
   SETTINGS_LIMITS,
@@ -20,8 +22,13 @@ const APPEARANCE_OPTIONS: ReadonlyArray<readonly [AppearancePreference, MessageK
 interface SettingsViewProps {
   settings: Settings
   language: Language
+  cssThemes: CssThemes
+  customCss: CustomCss
   onUpdate: (patch: Partial<Settings>) => void
 }
+
+/** The Theme select's value for a CSS theme file; a family's value is its id. */
+const CSS_THEME_PREFIX = 'css:'
 
 /**
  * Manual check progress. `result` and `error` are separate states on purpose:
@@ -82,6 +89,41 @@ function Stepper({
         ＋
       </button>
     </div>
+  )
+}
+
+/**
+ * A button that opens a file or folder in the system, and says so in place
+ * when that fails (there is no toast in the legacy view).
+ */
+function OpenButton({
+  language,
+  label,
+  onOpen
+}: {
+  language: Language
+  label: string
+  onOpen: () => Promise<void>
+}): React.JSX.Element {
+  const [failed, setFailed] = useState(false)
+  return (
+    <span className="settings__open">
+      {failed && (
+        <span className="update__note" role="status">
+          {t(language, 'settings.openError')}
+        </span>
+      )}
+      <button
+        type="button"
+        className="update__btn"
+        onClick={() => {
+          setFailed(false)
+          onOpen().catch(() => setFailed(true))
+        }}
+      >
+        {label}
+      </button>
+    </span>
   )
 }
 
@@ -283,10 +325,25 @@ function AboutSection({ language }: { language: Language }): React.JSX.Element {
 export function SettingsView({
   settings,
   language,
+  cssThemes,
+  customCss,
   onUpdate
 }: SettingsViewProps): React.JSX.Element {
   const unit = t(language, 'settings.minutesUnit')
   const { families, familyId, setFamily, preference, setPreference } = useTheme()
+  const cssSelected = cssThemes.state?.selected ?? null
+
+  const pickTheme = (value: string): void => {
+    if (value.startsWith(CSS_THEME_PREFIX)) {
+      cssThemes.select(value.slice(CSS_THEME_PREFIX.length))
+      return
+    }
+    setFamily(value)
+    // Always, not only when a file shows as picked: a picked file that is
+    // missing for now reads as none here but stays stored, and a pick still in
+    // flight would land afterwards. Picks run in order, so this one wins.
+    cssThemes.select(null)
+  }
 
   // The task name must not be a controlled mirror of `settings`: onUpdate
   // round-trips through IPC and writes the value back asynchronously, which
@@ -436,16 +493,61 @@ export function SettingsView({
           <select
             id="settings-theme"
             className="tz-select"
-            value={familyId}
-            onChange={(event) => setFamily(event.target.value)}
+            value={cssSelected ? `${CSS_THEME_PREFIX}${cssSelected}` : familyId}
+            onChange={(event) => pickTheme(event.target.value)}
           >
             {families.map((family) => (
               <option key={family.id} value={family.id}>
                 {family.name}
               </option>
             ))}
+            {(cssThemes.state?.themes.length ?? 0) > 0 && (
+              <optgroup label={t(language, 'settings.cssThemes')}>
+                {cssThemes.state?.themes.map((theme) => (
+                  <option key={theme.file} value={`${CSS_THEME_PREFIX}${theme.file}`}>
+                    {theme.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </div>
+
+        <div className="settings__row">
+          <span className="settings__label">{t(language, 'settings.cssThemes')}</span>
+          <OpenButton
+            language={language}
+            label={t(language, 'settings.cssThemesOpenFolder')}
+            onOpen={() => window.kizami.openCssThemesFolder()}
+          />
+        </div>
+        {/* Selectable: the path is what the user looks for in a file manager. */}
+        <span className="settings__path">{cssThemes.state?.dir}</span>
+
+        <div className="settings__row">
+          <span className="settings__label">{t(language, 'settings.customCss')}</span>
+          <span className="settings__open">
+            <OpenButton
+              language={language}
+              label={t(language, 'settings.customCssOpen')}
+              onOpen={() => window.kizami.openCustomCss()}
+            />
+            {/* Works whether or not the file exists yet: turned on first, it
+                applies the file as soon as it appears. */}
+            <button
+              type="button"
+              className={`switch ${customCss.state?.enabled ? 'switch--on' : ''}`}
+              role="switch"
+              aria-checked={customCss.state?.enabled ?? false}
+              aria-label={t(language, 'settings.customCss')}
+              disabled={!customCss.state || customCss.pending}
+              onClick={() => customCss.setEnabled(!customCss.state?.enabled)}
+            >
+              <span className="switch__knob" />
+            </button>
+          </span>
+        </div>
+        <span className="settings__path">{customCss.state?.path}</span>
 
         <div className="settings__row">
           <span className="settings__label">{t(language, 'settings.appearance')}</span>

@@ -293,6 +293,41 @@ catch it. Eleven of them break the page; `silent-transition` breaks the main
 process, because a notification never reaches the page at all. A fault that
 goes unnoticed exits non-zero, so the check cannot quietly stop checking.
 
+## css-themes
+
+Drives the CSS theme layers (kizami#25) through the real cascade and the real
+profile on disk: what a user stylesheet can rely on, and the one-time move of
+candy-theme users to the bundled Candy file.
+
+```bash
+node tools/ui-checks/css-themes.mjs
+```
+
+Seven cases in about 12 seconds, over three launches. The first five share a
+fresh profile; the last two share a profile seeded before the launch with a
+`settings.json` that has `theme: 'nightPudding'` and no `candyMigration`, as
+an install from before the CSS themes would.
+
+| Case              | What it drives                                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new-install`     | No CSS theme, `candyMigration: 'done'`, the gruvbox variant for the system appearance                                                                                      |
+| `slots`           | Every documented `data-slot` exactly once (or absent) in the timer, the clock and both mini bars, plus `data-variant` on their buttons                                     |
+| `layer-order`     | The three `<style>` elements in order; a theme file picked from the Theme select beats base16, custom.css beats the theme, and switching custom.css off restores the theme |
+| `live-reload`     | A rewrite of the picked file, then a temp file renamed over it                                                                                                             |
+| `missing-file`    | Deleting the picked file falls back to base16; putting it back applies it again                                                                                            |
+| `candy-migration` | `candy.css` copied byte for byte and picked, `data-appearance="dark"`, Night Pudding's `--c-bg`, `candyMigration: 'done'` in `settings.json`                               |
+| `second-launch`   | After the user moves to Gruvbox / Light, a relaunch leaves `settings.json`, `candy.css`, the pick and the appearance untouched                                             |
+
+Every color is compared as the computed `--c-bg` on `<html>`, using values no
+built-in scheme has, and the expected base16 and Night Pudding values are read
+from the injected scheme block and `docs/themes/candy.css` rather than
+hardcoded. `new-install` expects `gruvbox-light` or `gruvbox-dark` depending on
+what `prefers-color-scheme` reports, since a new install follows the system
+(under `xvfb-run` that is light).
+
+The profiles are passed to `launchApp({ userDataDir })`, which leaves them to
+the caller, and are removed when the check ends.
+
 ## Notes
 
 - Checks run at `--force-device-scale-factor=1`, so a CSS pixel is a device
