@@ -1,5 +1,6 @@
 // Measures clock mode's mini bar against the width the window really gives it.
-// The bar is a fixed 380x58, so the two clock cells, the date, the progress
+// The timer bar is 380x58 (WINDOW_MINI_SIZE) and the clock bar 520x58
+// (WINDOW_MINI_CLOCK_SIZE), so the two clock cells, the date, the progress
 // blocks and the expand button share a budget that a wider font, a longer city
 // label or a smaller mini window would quietly blow. Everything below is
 // re-derived from the rendered DOM on every run, so the check keeps telling the
