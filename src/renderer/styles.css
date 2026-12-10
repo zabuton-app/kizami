@@ -166,82 +166,6 @@ body {
     border-color 0.3s;
 }
 
-/* Match the mini bar's outline so both modes read as the same window. The
-   mini bar draws its own border, so only the normal view needs one here.
-
-   Leaving mini mode renders the normal view before the compositor has grown
-   the window back (the resize is asynchronous on Wayland), so for a moment
-   the full layout has only the mini bar's 58px height to work with and spills out
-   of the window. Pin the floors to the smallest supported normal window
-   (WINDOW_SIZE.width * WINDOW_MIN_SCALE and WINDOW_MIN_CONTENT_HEIGHT) so the
-   layout never reflows to something smaller than it is designed for. */
-.app:not(.app--mini) {
-  border: 3px solid var(--ink);
-  min-width: 280px;
-  min-height: 490px;
-}
-
-/* --- Title bar (custom window decoration) --- */
-
-.titlebar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 16px;
-  -webkit-app-region: drag;
-}
-
-.titlebar__dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: none;
-  padding: 0;
-}
-
-.titlebar__dot--close {
-  background: #ff5f57;
-  cursor: pointer;
-  -webkit-app-region: no-drag;
-}
-
-.titlebar__dot--yellow {
-  background: #febc2e;
-}
-
-.titlebar__dot--green {
-  background: #28c840;
-}
-
-.titlebar__spacer {
-  flex: 1;
-}
-
-.titlebar__gear,
-.titlebar__mini,
-.titlebar__clock {
-  -webkit-app-region: no-drag;
-  border: none;
-  background: transparent;
-  padding: 2px;
-  cursor: pointer;
-  color: var(--sub);
-  display: flex;
-  align-items: center;
-}
-
-.titlebar__gear:hover,
-.titlebar__mini:hover,
-.titlebar__clock:hover {
-  color: var(--ink);
-}
-
-/* While clock mode is on, its toggle stays highlighted so the pressed state
-   is visible without hovering. */
-.titlebar__clock[aria-pressed='true'] {
-  color: var(--ink);
-}
-
 /* --- Timer view --- */
 
 .timer {
@@ -1307,22 +1231,4 @@ body {
   display: flex;
   gap: 10px;
   flex-shrink: 0;
-}
-
-/* Update badge on the gear button; hidden in mini mode because mini mode
-   draws no title bar at all. */
-.titlebar__gear {
-  position: relative;
-}
-
-.titlebar__badge {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--badge);
-  border: 2px solid var(--ink);
-  box-sizing: border-box;
 }

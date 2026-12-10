@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMatch, useNavigate } from 'react-router'
 import { SHIFT_RESET_MS, wrapShiftHours } from '../shared/clock'
 import type { ClockTimerPresetId, ClockTimerSnapshot } from '../shared/clock-timer'
+import { t } from '../shared/i18n'
 import { detectLanguage } from '../shared/settings'
 import type { SecondaryTimeZone } from '../shared/timezones'
 import {
@@ -17,6 +18,8 @@ import {
 } from '../shared/types'
 import { accumulateWheelSteps } from '../shared/wheel-steps'
 import { shortcutFor } from './shortcuts'
+import { AppShell } from './components/AppShell'
+import { KizamiRail, type RailItem } from './components/KizamiRail'
 import { TitleBar } from './components/TitleBar'
 import { ROUTES } from './routes'
 import { ClockView } from './views/ClockView'
@@ -335,22 +338,38 @@ export function App(): React.JSX.Element | null {
     )
   }
 
+  const active: RailItem = settingsOpen ? 'settings' : clockMode ? 'clock' : 'timer'
+  const selectMain = (clock: boolean): void => {
+    void navigate(ROUTES.main, { replace: true })
+    void window.kizami.updateSettings({ clockMode: clock }).then(setSettings)
+  }
+
   return (
-    <div className="app">
-      <TitleBar
-        settingsOpen={settingsOpen}
-        language={language}
-        updateAvailable={updateStatus?.available ?? false}
-        clockMode={clockMode}
-        onClose={() => void window.kizami.hideWindow()}
-        onToggleSettings={() =>
-          void navigate(settingsOpen ? ROUTES.main : ROUTES.settings, { replace: true })
-        }
-        onToggleMini={() => void window.kizami.updateSettings({ miniMode: true }).then(setSettings)}
-        onToggleClock={() =>
-          void window.kizami.updateSettings({ clockMode: !clockMode }).then(setSettings)
-        }
-      />
+    <AppShell
+      titleBar={
+        <TitleBar
+          language={language}
+          title={t(language, `rail.${active}`)}
+          showMini={!settingsOpen}
+          onToggleMini={() =>
+            void window.kizami.updateSettings({ miniMode: true }).then(setSettings)
+          }
+          onClose={() => void window.kizami.hideWindow()}
+        />
+      }
+      rail={
+        <KizamiRail
+          language={language}
+          active={active}
+          updateAvailable={updateStatus?.available ?? false}
+          onSelectTimer={() => selectMain(false)}
+          onSelectClock={() => selectMain(true)}
+          onOpenSettings={() =>
+            void navigate(settingsOpen ? ROUTES.main : ROUTES.settings, { replace: true })
+          }
+        />
+      }
+    >
       {settingsOpen
         ? settings && (
             <SettingsView
@@ -391,6 +410,6 @@ export function App(): React.JSX.Element | null {
                 onSkip={skipPomodoro}
               />
             )}
-    </div>
+    </AppShell>
   )
 }
