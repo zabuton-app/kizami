@@ -256,6 +256,11 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings({ cssTheme: 'a\\b.css' }).cssTheme).toBeNull()
     expect(sanitizeSettings({ cssTheme: 'x.txt' }).cssTheme).toBeNull()
     expect(sanitizeSettings({ cssTheme: '.css' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: '' }).cssTheme).toBeNull()
+    expect(sanitizeSettings({ cssTheme: `${'a'.repeat(251)}.css` }).cssTheme).toBe(
+      `${'a'.repeat(251)}.css`
+    )
+    expect(sanitizeSettings({ cssTheme: `${'a'.repeat(252)}.css` }).cssTheme).toBeNull()
     expect(sanitizeSettings({ cssTheme: 3 }).cssTheme).toBeNull()
     expect(sanitizeSettings({ cssTheme: null }, current).cssTheme).toBeNull()
   })

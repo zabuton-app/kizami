@@ -17,7 +17,8 @@ export default tseslint.config(
       'src/main/css-themes.ts',
       'src/main/custom-css.ts',
       'tests/unit/main/css-themes.test.ts',
-      'tests/unit/main/custom-css.test.ts'
+      'tests/unit/main/custom-css.test.ts',
+      'tests/unit/main/watch-directory.test.ts'
     ]
   },
   js.configs.recommended,
