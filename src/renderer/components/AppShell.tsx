@@ -20,7 +20,10 @@ export function AppShell({ titleBar, rail, children }: AppShellProps): React.JSX
       {titleBar}
       <div className="flex min-h-0 flex-1">
         {rail}
-        <main className="mb-2 mr-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-bg">
+        <main
+          data-slot="content-panel"
+          className="mb-2 mr-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-bg"
+        >
           {children}
         </main>
       </div>

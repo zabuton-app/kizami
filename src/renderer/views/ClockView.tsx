@@ -151,7 +151,7 @@ export function ClockView({
   const shifted = shift.shiftHours !== 0
 
   return (
-    <div className={VIEW_ROOT}>
+    <div data-slot="clock-view" className={VIEW_ROOT}>
       <ViewHeader
         phase={t(language, 'clock.mode')}
         session={snapshot.session}
@@ -195,8 +195,11 @@ export function ClockView({
         </span>
         {/* Shifted rows read as "not now" before the badge is read at all
             (4.2). The padding is there in both states, so the tint and the
-            dashed edge appear without moving the rows. */}
+            dashed edge appear without moving the rows. The time-display slot
+            sits on the rows rather than on each time, so it is one element
+            whether or not a comparison zone is shown. */}
         <div
+          data-slot="time-display"
           className={cn(
             'timer__rows max-w-full rounded-card px-3 py-2',
             pair
@@ -235,7 +238,10 @@ export function ClockView({
           exists — its readout and controls. The height floor
           (WINDOW_MIN_CONTENT_HEIGHT) is measured with both rows showing, so
           the task line stays on screen at the minimum window height. */}
-      <div className="ctimer @container flex flex-col items-center gap-2 self-stretch">
+      <div
+        data-slot="view-controls"
+        className="ctimer @container flex flex-col items-center gap-2 self-stretch"
+      >
         <ClockTimerPresets variant="window" language={language} onStart={onStartClockTimer} />
         <ClockTimerControls
           variant="window"

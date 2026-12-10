@@ -10,6 +10,7 @@ src/renderer/lib/utils.ts
 # Copied verbatim from meguri (guideline 04).
 src/renderer/themes/
 src/renderer/public/theme-boot.js
+src/renderer/hooks/useAppearanceAttribute.ts
 tests/unit/themes/
 # Copied from meguri (guideline 04 CSS themes); only imports, the logger and
 # the custom.css template text differ.

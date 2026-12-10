@@ -134,7 +134,7 @@ export function MiniClockView({
   const expandLabel = t(language, 'titlebar.expand')
 
   return (
-    <div className={MINI_BAR} data-pair={pair ? '' : undefined}>
+    <div data-slot="mini-bar" className={MINI_BAR} data-pair={pair ? '' : undefined}>
       {/* The clock area is the shift surface: focusable so the keyboard reaches
           it (7.1), and grouped so its cells are announced as one thing (7.2).
           It also opts out of the bar's drag region, or the compositor would
@@ -153,6 +153,7 @@ export function MiniClockView({
           with the dashed edge just outside it, so neither takes any space and
           nothing moves when the shift starts. */}
       <div
+        data-slot="time-display"
         className={cn(
           'mini-bar__clock flex shrink-0 items-end gap-2 rounded-item outline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary',
           NO_DRAG,

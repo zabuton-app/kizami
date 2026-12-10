@@ -56,7 +56,10 @@ export function KizamiRail({
     </button>
   )
   return (
-    <nav className="flex w-16 shrink-0 flex-col items-center gap-2 bg-chrome pb-3 pt-1">
+    <nav
+      data-slot="app-rail"
+      className="flex w-16 shrink-0 flex-col items-center gap-2 bg-chrome pb-3 pt-1"
+    >
       {item('timer', Timer, t(language, 'rail.timer'), onSelectTimer)}
       {item('clock', Clock, t(language, 'rail.clock'), onSelectClock)}
       <div className="h-px w-8 bg-border" />

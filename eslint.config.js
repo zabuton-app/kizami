@@ -12,6 +12,7 @@ export default tseslint.config(
       'release/',
       'src/renderer/themes/',
       'src/renderer/public/theme-boot.js',
+      'src/renderer/hooks/useAppearanceAttribute.ts',
       'tests/unit/themes/',
       'src/main/watch-directory.ts',
       'src/main/css-themes.ts',

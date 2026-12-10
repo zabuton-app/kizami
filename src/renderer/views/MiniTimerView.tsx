@@ -53,7 +53,7 @@ export function MiniTimerView({
   const phaseLabel = t(language, PHASE_KEY[snapshot.phase])
 
   return (
-    <div className={MINI_BAR}>
+    <div data-slot="mini-bar" className={MINI_BAR}>
       {/* The dot conveys the phase by colour alone, so name it for screen
           readers — and because the two break phases share one colour. */}
       <span
@@ -65,7 +65,7 @@ export function MiniTimerView({
         aria-label={phaseLabel}
         title={phaseLabel}
       />
-      <div className={MINI_TIME}>
+      <div data-slot="time-display" className={MINI_TIME}>
         {formatTime(displaySec(snapshot.remainingSec, snapshot.totalSec, timeDisplay))}
       </div>
       <ProgressBlocks variant="mini" count={PROGRESS_BLOCKS} filled={snapshot.filledBlocks} />

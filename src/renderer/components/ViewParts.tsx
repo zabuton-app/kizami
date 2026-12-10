@@ -141,7 +141,7 @@ export function ProgressBlocks({
 }: ProgressBlocksProps): React.JSX.Element {
   const classes = BLOCK_CLASSES[variant]
   return (
-    <div className={classes.strip}>
+    <div data-slot="progress-blocks" className={classes.strip}>
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}

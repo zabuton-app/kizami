@@ -46,19 +46,19 @@ export function TimerView({
   const taskName = snapshot.taskName || t(language, 'timer.defaultTask')
 
   return (
-    <div className={VIEW_ROOT}>
+    <div data-slot="timer-view" className={VIEW_ROOT}>
       <ViewHeader
         phase={t(language, PHASE_KEY[snapshot.phase])}
         session={snapshot.session}
         sessionsPerCycle={sessionsPerCycle}
       />
       <div className="timer__card my-auto flex flex-col items-center justify-center gap-5 self-stretch">
-        <div className={cn(BIG_TIME, 'text-[clamp(2.5rem,26cqi,4.5rem)]')}>
+        <div data-slot="time-display" className={cn(BIG_TIME, 'text-[clamp(2.5rem,26cqi,4.5rem)]')}>
           {formatTime(displaySec(snapshot.remainingSec, snapshot.totalSec, timeDisplay))}
         </div>
         <ProgressBlocks count={PROGRESS_BLOCKS} filled={snapshot.filledBlocks} />
       </div>
-      <div className="timer__buttons flex gap-2">
+      <div data-slot="view-controls" className="timer__buttons flex gap-2">
         <button
           type="button"
           className={cn(BUTTON, 'bg-primary px-6 text-primary-foreground hover:bg-primary/90')}
