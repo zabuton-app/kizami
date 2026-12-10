@@ -63,7 +63,8 @@ const readShift = (page) => page.$eval('.mini-bar__shift', (element) => element.
 async function readZoneCatalog(page, language) {
   await updateSettings(page, { language })
   await sleep(TRANSITION_MS)
-  const options = await page.$$eval('.tz-select option', (nodes) =>
+  // The theme picker reuses the .tz-select look, so name the zone control.
+  const options = await page.$$eval('.tz-select:not(#settings-theme) option', (nodes) =>
     nodes.map((node) => ({ zone: node.value, label: node.textContent ?? '' }))
   )
   // The leading option is the "not set" choice, whose value is the empty string.
@@ -390,7 +391,7 @@ async function main() {
 
     // The catalog lives behind the settings screen, so read it before the
     // window shrinks to the bar.
-    await page.click('.titlebar__gear')
+    await page.click('.rail__settings')
     await sleep(TRANSITION_MS)
     const catalog = {}
     for (const language of LANGUAGES) {

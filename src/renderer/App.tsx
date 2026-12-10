@@ -295,10 +295,11 @@ export function App(): React.JSX.Element | null {
 
   // Mini mode is a single bar with no title bar: the bar itself is the drag
   // handle, Escape leaves the bar for the normal window, and the tray icon is
-  // what puts the window away.
+  // what puts the window away. The wrapper paints nothing, so the window stays
+  // transparent around the bar's rounded corners.
   if (showMiniBar) {
     return (
-      <div className="app app--mini">
+      <div className="app--mini h-full">
         {clockMode ? (
           <MiniClockView
             clockFormat={clockFormat}
