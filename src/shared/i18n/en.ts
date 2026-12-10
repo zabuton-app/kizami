@@ -47,6 +47,13 @@ export const en: Record<keyof typeof ja, string> = {
   'trayIcon.kizami': 'Kizami',
   'trayIcon.tomato': 'Tomato',
   'settings.trayTime': 'Time in tray',
+  'settings.group.timer': 'Timer',
+  'settings.group.clock': 'Clock',
+  'settings.group.tray': 'Tray',
+  'settings.cssThemesDesc':
+    'The .css files in the themes folder appear in the theme list above. A picked one goes on top of the built-in theme.',
+  'settings.customCssDesc':
+    'Applies custom.css on top of the theme. Changes take effect as soon as you save the file.',
   'settings.minutesUnit': 'min',
   'notification.workEndShort.title': 'Nice work!',
   'notification.workEndShort.body': 'Time for a short break',

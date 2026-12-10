@@ -1,16 +1,21 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SettingsModal } from '@/routes/Settings/SettingsModal'
 import { Settings } from '@/routes/Settings'
 import type { CssThemes } from '@/hooks/useCssThemes'
 import type { CustomCss } from '@/hooks/useCustomCss'
+import { ThemeProvider } from '@/themes/ThemeProvider'
 import { DEFAULT_SETTINGS } from '../../src/shared/types'
 
-// The legacy body talks to the preload and the theme provider; the frame
-// around it is what these tests are about.
-vi.mock('@/views/SettingsView', () => ({
-  SettingsView: () => <p>body</p>
-}))
+// The sections read the preload on mount; the frame is what these tests are
+// about, so the reads never answer.
+beforeEach(() => {
+  ;(window as unknown as { kizami: unknown }).kizami = {
+    getUpdateStatus: () => new Promise(() => {}),
+    onUpdateChanged: () => () => {},
+    aboutInfo: () => new Promise(() => {})
+  }
+})
 
 function renderModal(): { onClose: ReturnType<typeof vi.fn> } {
   const onClose = vi.fn()
@@ -62,14 +67,16 @@ describe('Settings', () => {
   it('closes from the X button, titled "Close (Esc)"', () => {
     const onClose = vi.fn()
     render(
-      <Settings
-        settings={{ ...DEFAULT_SETTINGS }}
-        language="en"
-        cssThemes={{} as CssThemes}
-        customCss={{} as CustomCss}
-        onUpdate={vi.fn()}
-        onClose={onClose}
-      />
+      <ThemeProvider>
+        <Settings
+          settings={{ ...DEFAULT_SETTINGS }}
+          language="en"
+          cssThemes={{ select: vi.fn() } as unknown as CssThemes}
+          customCss={{ setEnabled: vi.fn() } as unknown as CustomCss}
+          onUpdate={vi.fn()}
+          onClose={onClose}
+        />
+      </ThemeProvider>
     )
     const close = screen.getByTitle('Close (Esc)')
     fireEvent.click(close)
