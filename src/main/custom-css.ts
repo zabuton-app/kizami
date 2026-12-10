@@ -11,12 +11,13 @@ export const CUSTOM_CSS_FILE = "custom.css";
 export const CUSTOM_CSS_TEMPLATE = `/*
  * Kizami custom CSS
  *
- * Turn this on under Settings > Custom CSS. Changes apply as soon as you save
- * this file.
+ * Turn this on with the custom.css switch in Settings. Changes apply as soon
+ * as you save this file.
  *
- * Full reference (variables, parts, what is safe to rely on across updates,
- * a sample theme): docs/theming.md in https://github.com/zabuton-app/kizami
- * (describes the latest release).
+ * Full reference (variables, parts, what is safe to rely on across updates):
+ * https://github.com/zabuton-app/kizami/blob/main/docs/theming.md
+ * (describes the latest release). Sample themes to copy from are in
+ * https://github.com/zabuton-app/kizami/tree/main/docs/themes
  *
  * Theme colors are CSS variables named --c-*. The themes declare them on
  * html[data-theme="<id>"], so a plain :root rule loses to them; use one of
@@ -40,17 +41,20 @@ export const CUSTOM_CSS_TEMPLATE = `/*
  *   clock-view         the clock
  *   mini-bar           the single-row bar of mini mode
  *   time-display       the large time readout
- *   progress-blocks    the session progress blocks
- *   view-controls      the buttons under the time
+ *   progress-blocks    the progress blocks; filled ones carry data-filled
+ *   view-controls      the buttons under the time (window views only)
  *
  * Buttons in view-controls and the mini bar carry data-variant="primary"
- * (filled) or data-variant="outline" (outlined).
+ * (filled) or data-variant="outline" (outlined). The mini bar has no
+ * view-controls slot: reach its buttons with
+ * [data-slot="mini-bar"] [data-variant].
  *
  * @import and url() pointing at other hosts are blocked by the app's Content
  * Security Policy, so this file never makes Kizami go online.
  *
  * If something breaks and the settings are hard to reach, delete or rename
- * this file and the app goes back to normal.
+ * this file and the app goes back to normal. A broken CSS theme goes the
+ * same way: delete or rename its file in the themes folder.
  */
 
 /* Every theme */

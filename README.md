@@ -59,8 +59,11 @@ sleep without drifting. There are no native dependencies.
 - **Keyboard shortcuts.** In the timer view and its mini bar, `Space`
   starts / pauses / resumes and `S` skips the phase; in clock mode,
   `Space` pauses / resumes the preset timer and `R` resets it.
-- **Five candy themes.** candy, strawberry milk, melon soda, grape gummy, and
-  night pudding, switchable from the dots in the popup.
+- **Themes.** Built-in base16 themes with light, dark and follow-the-system
+  appearances, plus CSS themes and your own `custom.css` that apply as soon as
+  you save them — see [docs/theming.md](./docs/theming.md). The original candy
+  looks (candy, strawberry milk, melon soda, grape gummy and night pudding)
+  ship as CSS themes in [docs/themes/](./docs/themes/).
 - **Two tray icons.** The 刻 mark or the original tomato.
 - **Japanese / English UI.** Auto-detected from the OS locale and switchable in
   the settings.
