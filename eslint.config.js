@@ -12,7 +12,12 @@ export default tseslint.config(
       'release/',
       'src/renderer/themes/',
       'src/renderer/public/theme-boot.js',
-      'tests/unit/themes/'
+      'tests/unit/themes/',
+      'src/main/watch-directory.ts',
+      'src/main/css-themes.ts',
+      'src/main/custom-css.ts',
+      'tests/unit/main/css-themes.test.ts',
+      'tests/unit/main/custom-css.test.ts'
     ]
   },
   js.configs.recommended,

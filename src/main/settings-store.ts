@@ -1,6 +1,11 @@
 import { app } from 'electron'
 import Store from 'electron-store'
-import { applySettingsUpdate, detectLanguage, sanitizeSettings } from '../shared/settings'
+import {
+  applyMainSettingsUpdate,
+  applySettingsUpdate,
+  detectLanguage,
+  sanitizeSettings
+} from '../shared/settings'
 import { DEFAULT_SETTINGS, type Settings } from '../shared/types'
 
 /**
@@ -25,8 +30,16 @@ export class SettingsStore {
     return this.current
   }
 
+  /** A patch from the renderer; see `applySettingsUpdate` for what it cannot change. */
   update(patch: unknown): Settings {
     this.current = applySettingsUpdate(this.current, patch)
+    this.store.set('settings', this.current)
+    return this.current
+  }
+
+  /** The CSS theme pick and the custom.css switch, set by their own IPC handlers. */
+  updateFromMain(patch: Partial<Pick<Settings, 'cssTheme' | 'customCss'>>): Settings {
+    this.current = applyMainSettingsUpdate(this.current, patch)
     this.store.set('settings', this.current)
     return this.current
   }

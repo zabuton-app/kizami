@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import { IPC } from '../shared/types'
 import { ClockTimerEngine } from './clock-timer-engine'
-import { registerIpc } from './ipc'
+import { registerIpc, registerUserCssIpc } from './ipc'
 import { notifyClockTimerDone, notifyTransition } from './notifications'
 import {
   applyMiniMode,
@@ -68,6 +68,9 @@ if (!hasLock) {
     })
 
     registerIpc(engine, clockTimer, settingsStore, updater, popup)
+    // The themes folder is watched for the whole session, custom.css while it
+    // is on; both watches end on quit.
+    app.once('before-quit', registerUserCssIpc(settingsStore, popup, app.getPath('userData')))
 
     // Startup update check. Deliberately not awaited: a slow or unreachable
     // network must never delay startup, and any failure stays contained here so
