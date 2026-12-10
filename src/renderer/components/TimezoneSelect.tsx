@@ -93,7 +93,9 @@ export function TimezoneSelect({
               {t(language, `timezone.region.${group.region}` as MessageKey)}
             </SelectPrimitive.Label>
             {group.options.map((option) => (
-              <SelectItem key={option.zone} value={option.zone}>
+              // data-zone: Radix keeps the item value off the DOM, and the UI
+              // checks read the catalog out of the open list.
+              <SelectItem key={option.zone} value={option.zone} data-zone={option.zone}>
                 {t(language, option.labelKey)}
               </SelectItem>
             ))}

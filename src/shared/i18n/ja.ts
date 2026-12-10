@@ -8,7 +8,7 @@ export const ja = {
   'timer.skip': 'スキップ',
   'timer.taskLabel': 'タスク',
   'timer.defaultTask': '集中する',
-  'settings.title': 'せってい',
+  'settings.title': '設定',
   'settings.close': '閉じる',
   'settings.workMinutes': 'しゅうちゅう時間',
   'settings.shortBreakMinutes': 'ちょっと休憩',

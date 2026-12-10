@@ -308,15 +308,15 @@ fresh profile; the last two share a profile seeded before the launch with a
 `settings.json` that has `theme: 'nightPudding'` and no `candyMigration`, as
 an install from before the CSS themes would.
 
-| Case              | What it drives                                                                                                                                                             |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-install`     | No CSS theme, `candyMigration: 'done'`, the gruvbox variant for the system appearance                                                                                      |
-| `slots`           | Every documented `data-slot` exactly once (or absent) in the timer, the clock and both mini bars, plus `data-variant` on their buttons                                     |
-| `layer-order`     | The three `<style>` elements in order; a theme file picked from the Theme select beats base16, custom.css beats the theme, and switching custom.css off restores the theme |
-| `live-reload`     | A rewrite of the picked file, then a temp file renamed over it                                                                                                             |
-| `missing-file`    | Deleting the picked file falls back to base16; putting it back applies it again                                                                                            |
-| `candy-migration` | `candy.css` copied byte for byte and picked, `data-appearance="dark"`, Night Pudding's `--c-bg`, `candyMigration: 'done'` in `settings.json`                               |
-| `second-launch`   | After the user moves to Gruvbox / Light, a relaunch leaves `settings.json`, `candy.css`, the pick and the appearance untouched                                             |
+| Case              | What it drives                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `new-install`     | No CSS theme, `candyMigration: 'done'`, the gruvbox variant for the system appearance                                                                                    |
+| `slots`           | Every documented `data-slot` exactly once (or absent) in the timer, the clock and both mini bars, plus `data-variant` on their buttons                                   |
+| `layer-order`     | The three `<style>` elements in order; a theme file picked from its theme card beats base16, custom.css beats the theme, and switching custom.css off restores the theme |
+| `live-reload`     | A rewrite of the picked file, then a temp file renamed over it                                                                                                           |
+| `missing-file`    | Deleting the picked file falls back to base16; putting it back applies it again                                                                                          |
+| `candy-migration` | `candy.css` copied byte for byte and picked, `data-appearance="dark"`, Night Pudding's `--c-bg`, `candyMigration: 'done'` in `settings.json`                             |
+| `second-launch`   | After the user moves to Gruvbox / Light, a relaunch leaves `settings.json`, `candy.css`, the pick and the appearance untouched                                           |
 
 Every color is compared as the computed `--c-bg` on `<html>`, using values no
 built-in scheme has, and the expected base16 and Night Pudding values are read

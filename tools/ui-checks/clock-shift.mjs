@@ -482,6 +482,22 @@ async function resetShift(ctx) {
 }
 
 /**
+ * Open the comparison city select, read its cities and close it again. The
+ * "not set" item has no data-zone, so it drops out here.
+ */
+async function readZoneOptions(page) {
+  await page.click('#settings-secondary-zone')
+  await page.waitForSelector('[role="option"][data-zone]')
+  const options = await page.$$eval('[role="option"][data-zone]', (nodes) =>
+    nodes.map((node) => ({ zone: node.dataset.zone ?? '', label: node.textContent ?? '' }))
+  )
+  // The select takes the Escape, so the settings modal stays open.
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('[role="listbox"]', { state: 'detached' })
+  return options
+}
+
+/**
  * The zone catalog with its labels, read out of the settings control rather
  * than copied from `timezones.ts` — the same source 5.1's check uses, and a
  * different surface from the clock whose accessible name is under test. The
@@ -491,10 +507,8 @@ async function resetShift(ctx) {
 async function readZoneLabels(page, language) {
   await updateSettings(page, { language })
   await sleep(RENDER_MS)
-  const options = await page.$$eval('.tz-select:not(#settings-theme) option', (nodes) =>
-    nodes.map((node) => [node.value, node.textContent ?? ''])
-  )
-  const labels = new Map(options.filter(([zone]) => zone !== ''))
+  const options = await readZoneOptions(page)
+  const labels = new Map(options.map(({ zone, label }) => [zone, label]))
   for (const zone of [ZONE_WHOLE_HOUR, ZONE_HALF_HOUR]) {
     if (!labels.has(zone)) throw new Error(`${zone} is not in the ${language} settings catalog`)
   }
@@ -1088,7 +1102,7 @@ async function prepare(app) {
   // The catalog lives behind the settings screen, so every language's labels
   // are collected while it is open and carried into the cases.
   await page.click('.rail__settings')
-  await page.waitForSelector('.tz-select:not(#settings-theme)')
+  await page.waitForSelector('#settings-secondary-zone')
   const labels = {}
   for (const language of LANGUAGES) {
     labels[language] = await readZoneLabels(page, language)
