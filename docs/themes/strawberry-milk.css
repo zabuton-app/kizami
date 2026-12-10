@@ -1,0 +1,193 @@
+/*
+ * @name Strawberry Milk
+ *
+ * kizami's Candy look in strawberry milk: pink paper and berry ink. The
+ * light variant is Strawberry Milk and the dark one Night Pudding, picked
+ * by the app's light / dark switch through html[data-appearance].
+ *
+ * Uses only the public API described in docs/theming.md, so it keeps working
+ * across updates; the one rule that does not is marked.
+ *
+ * The strawberry pink is too light to read as text on the pink paper, so
+ * the light variant uses a deeper shade of it, mixed toward the ink; the
+ * progress blocks keep the bright ones.
+ *
+ * The typeface is Zen Maru Gothic, which kizami bundles.
+ *
+ * To use it, put this file in the themes folder and pick "Strawberry Milk" in
+ * Settings > Theme ("Open themes folder" shows where the folder is).
+ */
+
+/* ---- Palette: dark (Night Pudding) -------------------------------------- */
+
+html[data-appearance='dark'] {
+  --c-bg: #2b2547;
+  --c-surface: #211c3c;
+  --c-overlay: #403868;
+  --c-hover: #524a80;
+  --c-border: #625a90;
+  --c-border-strong: #ffe9a8;
+
+  --c-muted: #c9b98a;
+  --c-secondary-fg: #e6d49a;
+  --c-fg: #ffe9a8;
+  --c-bright-fg: #fff6d6;
+  --c-highlight: #ffc53d;
+
+  --c-primary: #ffc53d; /* custard */
+  --c-info: #7cd8c9; /* mint */
+  --c-accent2: #ff8fab; /* strawberry */
+  --c-success: #7cd8c9;
+  --c-warn: #ffc53d;
+  --c-error: #ff8fab;
+  --c-secondary-accent: #c9b1f2; /* grape */
+  --c-special: #ff8fab;
+
+  /* The ink that draws the outlines and the shadows: cream on the night,
+     toned down from the text color so the outlines do not glare. */
+  --cd-ink: #cdbd8e;
+  --cd-shadow: #8a7f62;
+
+  /* The progress blocks: custard, strawberry and mint. */
+  --cd-block-1: #ffc53d;
+  --cd-block-2: #ff8fab;
+  --cd-block-3: #7cd8c9;
+}
+
+/* ---- Palette: light (Strawberry Milk) ----------------------------------- */
+
+html[data-appearance='light'] {
+  --c-bg: #fdedf3;
+  --c-surface: #ffffff;
+  --c-overlay: #e6d2da;
+  --c-hover: #e0cbd2;
+  --c-border: #ccb4bc;
+  --c-border-strong: #5a2e3d;
+
+  --c-muted: #886471;
+  --c-secondary-fg: #724b58;
+  --c-fg: #5a2e3d;
+  --c-bright-fg: #3b1e28;
+  --c-highlight: #876820;
+
+  --c-primary: #aa4f71; /* strawberry */
+  --c-info: #4d7469; /* mint */
+  --c-accent2: #b17c8d; /* milk pink */
+  --c-success: #4d7469;
+  --c-warn: #876820;
+  --c-error: #c34037;
+  --c-secondary-accent: #7961ab;
+  --c-special: #aa4e75;
+
+  --cd-ink: #5a2e3d;
+  --cd-shadow: #5a2e3d;
+
+  /* The progress blocks, in the theme's own bright colors: they are not
+     text, so they need not be darkened. */
+  --cd-block-1: #ec6a9c;
+  --cd-block-2: #ffc2d4;
+  --cd-block-3: #8fd6c3;
+}
+
+/* ---- Both variants ------------------------------------------------------ */
+
+::selection {
+  background-color: color-mix(in srgb, var(--c-primary) 40%, transparent);
+  color: var(--c-bright-fg);
+}
+
+/* The frame around the content panel in the paper color, so the window
+   reads as one sheet of paper with the panel outlined on it. */
+html[data-appearance] {
+  --c-chrome: var(--c-bg);
+}
+
+/* The rounded typeface kizami bundles, in front of the app's own stack. */
+html[data-appearance] body {
+  font-family:
+    'Zen Maru Gothic',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans JP',
+    sans-serif;
+}
+
+/* The content panel, set into the frame: outlined in ink. Its background
+   and box-shadow are left alone (see docs/theming.md). */
+[data-slot='content-panel'] {
+  border: 3px solid var(--cd-ink);
+}
+
+/* The time, in the heaviest weight of the typeface. The clock's time display
+   holds its rows, so the weight goes on what is inside it too. */
+[data-slot='time-display'],
+[data-slot='time-display'] * {
+  font-weight: 900;
+}
+
+/* The time in the timer and the clock: a sticker outlined in ink. No fill
+   and no shadow: the clock shows a shifted time with the background and an
+   outline of this part, and a shadow without a fill would fall under the
+   digits. */
+:is([data-slot='timer-view'], [data-slot='clock-view']) [data-slot='time-display'] {
+  border: 3px solid var(--cd-ink);
+  border-radius: 20px;
+}
+[data-slot='timer-view'] [data-slot='time-display'] {
+  padding: 0.2em 0.35em;
+}
+
+/* The buttons under the time: candy buttons, outlined in ink and resting on
+   a hard shadow, drawn with a filter because the focus ring is a box-shadow.
+   Pressing one pushes it down onto its shadow. */
+[data-slot='view-controls'] button {
+  border: 2px solid var(--cd-ink);
+  border-radius: 9999px;
+  font-weight: 700;
+  filter: drop-shadow(0 3px 0 var(--cd-shadow));
+}
+[data-slot='view-controls'] button:active {
+  translate: 0 3px;
+  filter: none;
+}
+
+/* The outlined buttons get a fill, so the shadow falls under the button and
+   not under its label. Filled ones keep the app's fill.
+
+   Not public API: buttons carry no data-slot, so the outlined ones are
+   picked by their utility class. It may need updating when the app's markup
+   changes. */
+[data-slot='view-controls'] button[class~='border-border-strong'] {
+  background-color: var(--c-surface);
+}
+[data-slot='view-controls'] button[class~='border-border-strong']:hover {
+  background-color: var(--c-hover);
+}
+
+/* The progress blocks: chunky, rounded and in three candy colors. */
+:is([data-slot='timer-view'], [data-slot='clock-view']) [data-slot='progress-blocks'] > * {
+  height: 12px;
+  border-radius: 5px;
+}
+[data-slot='progress-blocks'] > [data-filled]:nth-child(3n + 1) {
+  background-color: var(--cd-block-1);
+}
+[data-slot='progress-blocks'] > [data-filled]:nth-child(3n + 2) {
+  background-color: var(--cd-block-2);
+}
+[data-slot='progress-blocks'] > [data-filled]:nth-child(3n + 3) {
+  background-color: var(--cd-block-3);
+}
+
+/* The mini bar: one long sticker on the card color, outlined in ink. */
+[data-slot='mini-bar'] {
+  border: 3px solid var(--cd-ink);
+  border-radius: 18px;
+  background-color: var(--c-surface);
+}
+[data-slot='mini-bar'] [data-slot='progress-blocks'] > * {
+  height: 8px;
+  border-radius: 3px;
+}

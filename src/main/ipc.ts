@@ -12,6 +12,7 @@ import {
 } from '../shared/types'
 import { isAllowedReleaseUrl, msStoreProductUrl } from '../shared/update-state'
 import { isComparableVersion } from '../shared/version'
+import { installBundledTheme } from './bundled-themes'
 import type { ClockTimerEngine } from './clock-timer-engine'
 import { CSS_THEMES_DIR, listCssThemes, readCssTheme, watchCssThemes } from './css-themes'
 import { CUSTOM_CSS_FILE, ensureCustomCssFile, readCustomCss, watchCustomCss } from './custom-css'
@@ -286,6 +287,12 @@ export function registerUserCssIpc(
     return { enabled, path: customCssFile, css: enabled ? readCustomCss(customCssFile) : null }
   }
 
+  const selectTheme = (file: string | null): CssThemesState => {
+    const next = settingsStore.updateFromMain({ cssTheme: file })
+    send(IPC.settingsChanged, next)
+    return themesState()
+  }
+
   const stopThemesWatch = watchCssThemes(themesDir, () => send(IPC.cssThemesChanged, themesState()))
 
   let stopCustomCssWatch: (() => void) | null = null
@@ -317,9 +324,19 @@ export function registerUserCssIpc(
     ) {
       throw new Error('no such theme file')
     }
-    const next = settingsStore.updateFromMain({ cssTheme: file })
-    send(IPC.settingsChanged, next)
-    return themesState()
+    return selectTheme(file)
+  })
+
+  // The one-time move off the old built-in candy themes (kizami#25). The id
+  // crosses from the renderer, so bundledTheme rejects anything but the five
+  // candy theme ids. A file already in the folder under that name is kept.
+  // The caller is not the themes hook, and a kept file stirs no watch event,
+  // so the new state is pushed as well as returned.
+  ipcMain.handle(IPC.cssThemesInstallBundled, (event, theme: unknown) => {
+    assertTrustedSender(event, popup)
+    const state = selectTheme(installBundledTheme(themesDir, theme))
+    send(IPC.cssThemesChanged, state)
+    return state
   })
 
   ipcMain.handle(IPC.cssThemesOpenFolder, (event) => {

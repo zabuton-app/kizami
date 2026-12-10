@@ -44,6 +44,7 @@ const api: KizamiApi = {
   getCssThemes: () => ipcRenderer.invoke(IPC.cssThemesGet),
   selectCssTheme: (file) => ipcRenderer.invoke(IPC.cssThemesSelect, file),
   openCssThemesFolder: () => ipcRenderer.invoke(IPC.cssThemesOpenFolder),
+  installBundledCssTheme: (theme) => ipcRenderer.invoke(IPC.cssThemesInstallBundled, theme),
   onCssThemesChanged: (callback) => subscribe<CssThemesState>(IPC.cssThemesChanged, callback),
   getCustomCss: () => ipcRenderer.invoke(IPC.customCssGet),
   setCustomCssEnabled: (enabled) => ipcRenderer.invoke(IPC.customCssSetEnabled, enabled),

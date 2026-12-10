@@ -229,6 +229,7 @@ export const IPC = {
   cssThemesGet: 'cssThemes:get',
   cssThemesSelect: 'cssThemes:select',
   cssThemesOpenFolder: 'cssThemes:openFolder',
+  cssThemesInstallBundled: 'cssThemes:installBundled',
   cssThemesChanged: 'cssThemes:changed',
   customCssGet: 'customCss:get',
   customCssSetEnabled: 'customCss:setEnabled',
@@ -304,6 +305,12 @@ export interface KizamiApi {
   /** Rejects a file that is not a plain theme file name in the current listing. */
   selectCssTheme(file: string | null): Promise<CssThemesState>
   openCssThemesFolder(): Promise<void>
+  /**
+   * Copies the bundled Candy file for an old candy theme into the themes
+   * folder (keeping a file already there under that name) and picks it.
+   * Rejects an id that is not one of the five candy themes.
+   */
+  installBundledCssTheme(theme: ThemeId): Promise<CssThemesState>
   onCssThemesChanged(callback: (state: CssThemesState) => void): () => void
   getCustomCss(): Promise<CustomCssState>
   setCustomCssEnabled(enabled: boolean): Promise<CustomCssState>
