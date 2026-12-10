@@ -231,6 +231,10 @@ it with rounded corners. To recolor the frame, set `--c-chrome` rather than
 the background of the title bar or the rail: the frame also fills the corners
 the panel's rounding leaves, which those backgrounds do not reach.
 
+The window itself is transparent, so that its own corners can be round. Leave
+the background of `html` and `body` alone: a theme that paints them fills the
+window's corners with square edges.
+
 ```css
 html[data-appearance] {
   --c-chrome: var(--c-bg);
