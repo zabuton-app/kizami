@@ -1,14 +1,92 @@
-/* Tailwind CSS v4, without Preflight for now: the candy views are still styled
-   by the plain rules below, and Preflight would reset their buttons and
-   headings. The app shell redesign (#19) moves the views to Tailwind and turns
-   Preflight on. Tailwind's layers sit below the unlayered rules here.
+/* Tailwind CSS v4 with Preflight. The views are Tailwind utilities on the
+   base16 semantic tokens below; the settings view keeps its plain rules until
+   the settings modal (#21), bridged to the tokens at `:root`.
    Class detection is limited to the renderer: left automatic, it scans the
    whole repository (main process, tools, docs) and turns stray words there
    into utilities. */
-@layer theme, base, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import 'tailwindcss' source(none);
 @source './';
+
+/* base16 (--c-*, injected by ThemeProvider) -> Tailwind tokens (--color-*)
+   -> shadcn aliases. Copied from meguri's styles.css. ThemeProvider injects
+   every scheme at import time, so there is no :root fallback here. */
+/* static: always emitted, not only when a class names var(--color-chrome).
+   a CSS theme (#25) and the shell read it, so it must always exist. */
+@theme inline static {
+  /* The window's frame around the content: the title bar, the workspace
+     rail and the strips and corners around the content panel (App.tsx). A
+     CSS theme sets it with --c-chrome (docs/theming.md), so all of them
+     change together. Otherwise it is the surface with a touch of the text
+     color, so the frame stands apart from the content in every theme
+     (darker in a light one, lighter in a dark one) and keeps the theme's
+     hue. Much more than this and the muted text on it (the path, some
+     icons) starts to fade. */
+  --color-chrome: var(--c-chrome, color-mix(in oklab, var(--c-surface), var(--c-fg) 12%));
+}
+
+/* Turn semantic tokens into Tailwind utilities and also alias them to shadcn variables. */
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-overlay: var(--c-overlay);
+  --color-border: var(--c-border);
+  /* Meaningful UI boundaries (form controls, switch tracks) rather than decorative rules. */
+  --color-border-strong: var(--c-border-strong);
+  --color-muted: var(--c-muted);
+  --color-secondary-fg: var(--c-secondary-fg);
+  --color-fg: var(--c-fg);
+  --color-bright-fg: var(--c-bright-fg);
+  --color-highlight: var(--c-highlight);
+  --color-error: var(--c-error);
+  --color-warn: var(--c-warn);
+  --color-accent2: var(--c-accent2);
+  --color-success: var(--c-success);
+  --color-info: var(--c-info);
+  --color-primary: var(--c-primary);
+  --color-secondary-accent: var(--c-secondary-accent);
+  --color-special: var(--c-special);
+
+  /* shadcn/ui compatibility aliases. */
+  --color-background: var(--c-bg);
+  --color-foreground: var(--c-fg);
+  --color-card: var(--c-surface);
+  --color-card-foreground: var(--c-fg);
+  /* surface, not overlay: fg and muted are guaranteed readable on the panel color. */
+  --color-popover: var(--c-surface);
+  --color-popover-foreground: var(--c-fg);
+  --color-primary-foreground: var(--c-bg);
+  --color-secondary: var(--c-surface);
+  --color-secondary-foreground: var(--c-fg);
+  /*
+   * The highlighted row of a menu has to separate from the popover it sits in, so it uses
+   * --c-hover rather than --c-overlay (which is the popover background itself). --c-hover is
+   * only aliased, never exposed as its own --color-* token: a `bg-hover` utility would read
+   * as the `hover:` variant.
+   */
+  --color-accent: var(--c-hover);
+  /* bright-fg is the strongest text the scheme has, and --c-hover is bounded against it. */
+  --color-accent-foreground: var(--c-bright-fg);
+  --color-destructive: var(--c-error);
+  --color-destructive-foreground: var(--c-bg);
+  --color-ring: var(--c-primary);
+  --color-input: var(--c-border-strong);
+}
+
+/* The app's scales (#584; docs/renderer.md#design-tokens). A part takes its
+   corner radius by what it is, not by size, and a part inside another gets
+   a smaller one than its container. A radius added here goes in cn()'s list
+   too (src/lib/utils.ts). */
+@theme {
+  --radius-panel: 1rem; /* the content panel set in the frame */
+  --radius-window: 0.75rem; /* modals and dialogs */
+  --radius-card: 0.5rem; /* cards and panels inside a window or the list */
+  --radius-control: 0.375rem; /* buttons, fields, menus, popovers, badges */
+  --radius-item: 0.25rem; /* menu items, small chips inside a control */
+
+  /* Badges, counts and secondary lines. No line height of its own, as the
+     text-[11px] it replaces had none. */
+  --text-2xs: 0.6875rem;
+}
 
 /* Zen Maru Gothic is bundled (OFL licensed, see fonts/OFL.txt) so the app
    renders identically offline on every OS. */
@@ -33,22 +111,28 @@
   src: url('./fonts/ZenMaruGothic-Black.ttf') format('truetype');
 }
 
-/* Theme tokens. The values here are the default (candy) theme; App.tsx
-   overrides them per-theme on `:root` (see contracts/settings-ipc.md).
-   `--font` is theme-independent and never overridden. */
+/* Legacy bridge for the settings view's plain CSS, which still reads the
+   candy variable names. They follow the base16 tokens now; #21 removes them
+   together with those rules. */
 :root {
-  --bg: #fff6e9;
-  --ink: #2d2a26;
-  --card: #ffffff;
-  --badge: #21b8a6;
-  --primary: #ff6b57;
-  --primary-text: #ffffff;
-  --palette-1: #ff6b57;
-  --palette-2: #ffc53d;
-  --palette-3: #21b8a6;
-  --empty: rgba(45, 42, 38, 0.12);
-  --sub: rgba(45, 42, 38, 0.55);
-  --font: 'Zen Maru Gothic', sans-serif;
+  --bg: var(--c-bg);
+  --ink: var(--c-fg);
+  --card: var(--c-surface);
+  --badge: var(--c-info);
+  --primary: var(--c-primary);
+  --primary-text: var(--c-bg);
+  --palette-1: var(--c-primary);
+  --palette-2: var(--c-accent2);
+  --palette-3: var(--c-success);
+  --empty: var(--c-overlay);
+  --sub: var(--c-muted);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
+}
+
+/* The window is transparent with rounded corners: ThemeProvider paints <html>
+   with the theme background, which would show as a square behind them. */
+html {
+  background: transparent !important;
 }
 
 * {
@@ -818,36 +902,6 @@ body {
 .mini-bar__icon-btn:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
-}
-
-/* --- Theme picker --- */
-
-.theme-picker {
-  margin-top: auto;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding-top: 8px;
-}
-
-.theme-picker__dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 3px solid transparent;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.1s;
-}
-
-.theme-picker__dot:hover {
-  transform: scale(1.15);
-}
-
-.theme-picker__dot--active {
-  border-color: var(--ink);
 }
 
 /* --- Candy buttons --- */

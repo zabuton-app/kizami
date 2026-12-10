@@ -3,7 +3,18 @@ import tseslint from 'typescript-eslint'
 import prettier from 'eslint-config-prettier'
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'out/', 'dist/', 'release/'] },
+  {
+    // Theme files copied verbatim from meguri (guideline 04), as in .prettierignore.
+    ignores: [
+      'node_modules/',
+      'out/',
+      'dist/',
+      'release/',
+      'src/renderer/themes/',
+      'src/renderer/public/theme-boot.js',
+      'tests/unit/themes/'
+    ]
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

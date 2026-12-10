@@ -2,26 +2,22 @@ import { Fragment, useEffect, useState } from 'react'
 import { buildClockRows, DAY_BLOCKS, DAY_MS, formatShiftLabel, msIntoDay } from '../../shared/clock'
 import type { ClockTimerPresetId, ClockTimerSnapshot } from '../../shared/clock-timer'
 import { t } from '../../shared/i18n'
-import type { ThemeId } from '../../shared/themes'
 import { filledBlocks } from '../../shared/timer-logic'
 import { TIMEZONE_OPTIONS, type SecondaryTimeZone } from '../../shared/timezones'
 import { type ClockFormat, type Language, type TimerSnapshot } from '../../shared/types'
 import type { ClockShiftProps } from '../App'
 import { ClockTimerControls, ClockTimerPresets } from '../components/ClockTimerControls'
-import { ThemePicker } from '../components/ThemePicker'
 
 const PALETTE_SIZE = 3
 
 interface ClockViewProps {
   snapshot: TimerSnapshot
   language: Language
-  theme: ThemeId
   sessionsPerCycle: number
   clockFormat: ClockFormat
   secondaryTimeZone: SecondaryTimeZone
   clockTimer: ClockTimerSnapshot | null
   shift: ClockShiftProps
-  onSelectTheme: (theme: ThemeId) => void
   onStartClockTimer: (preset: ClockTimerPresetId) => void
   onToggleClockTimer: () => void
   onResetClockTimer: () => void
@@ -31,7 +27,7 @@ interface ClockViewProps {
 
 /**
  * Clock mode's normal-window view. It mirrors the timer view's layout — the
- * header, card, controls, task line and theme picker all stay in place —
+ * header, card, controls and task line all stay in place —
  * while the card shows the time of day and how much of the 24-hour day has
  * passed. Where the timer view has start/skip, clock mode offers its own
  * countdown timer: preset buttons, and a remaining readout with a cancel
@@ -42,13 +38,11 @@ interface ClockViewProps {
 export function ClockView({
   snapshot,
   language,
-  theme,
   sessionsPerCycle,
   clockFormat,
   secondaryTimeZone,
   clockTimer,
   shift,
-  onSelectTheme,
   onStartClockTimer,
   onToggleClockTimer,
   onResetClockTimer,
@@ -214,7 +208,7 @@ export function ClockView({
       {/* Presets on the first row, and below them — only once a timer
           exists — its readout and controls. The height floor
           (WINDOW_MIN_CONTENT_HEIGHT) is measured with both rows showing, so
-          the theme picker stays on screen at the minimum window height. */}
+          the task line stays on screen at the minimum window height. */}
       <div className="ctimer">
         <ClockTimerPresets variant="window" language={language} onStart={onStartClockTimer} />
         <ClockTimerControls
@@ -230,7 +224,6 @@ export function ClockView({
       <div className="timer__task">
         {t(language, 'timer.taskLabel')}: {taskName}
       </div>
-      <ThemePicker language={language} theme={theme} onSelect={onSelectTheme} />
     </div>
   )
 }

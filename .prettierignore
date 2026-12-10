@@ -7,3 +7,7 @@ scripts/*.sh
 # Copied verbatim from meguri (guideline 05: no differences after copying,
 # formatting included), so they keep meguri's formatting.
 src/renderer/lib/utils.ts
+# Copied verbatim from meguri (guideline 04).
+src/renderer/themes/
+src/renderer/public/theme-boot.js
+tests/unit/themes/

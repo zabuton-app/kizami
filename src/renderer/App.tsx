@@ -3,7 +3,6 @@ import { useMatch, useNavigate } from 'react-router'
 import { SHIFT_RESET_MS, wrapShiftHours } from '../shared/clock'
 import type { ClockTimerPresetId, ClockTimerSnapshot } from '../shared/clock-timer'
 import { detectLanguage } from '../shared/settings'
-import { DEFAULT_THEME, THEMES, type ThemeId } from '../shared/themes'
 import type { SecondaryTimeZone } from '../shared/timezones'
 import {
   DEFAULT_CLOCK_FORMAT,
@@ -41,31 +40,6 @@ import { TimerView } from './views/TimerView'
  * lowers that worst case — revisit this value if it changes.
  */
 const MINI_HEIGHT_THRESHOLD = 120
-
-/**
- * Expose the active theme's tokens as CSS custom properties on `:root`, so
- * every `var()` reference resolves to the theme — including rules outside
- * `.app` such as `body { color: var(--ink) }`.
- */
-function applyThemeTokens(themeId: ThemeId): void {
-  const t = THEMES[themeId]
-  const tokens: Record<string, string> = {
-    '--bg': t.bg,
-    '--ink': t.ink,
-    '--card': t.card,
-    '--badge': t.badge,
-    '--primary': t.primary,
-    '--primary-text': t.primaryText,
-    '--palette-1': t.palette[0],
-    '--palette-2': t.palette[1],
-    '--palette-3': t.palette[2],
-    '--empty': t.empty,
-    '--sub': t.sub
-  }
-  for (const [name, value] of Object.entries(tokens)) {
-    document.documentElement.style.setProperty(name, value)
-  }
-}
 
 /**
  * How far the clock display is moved from now, and what it takes to keep
@@ -174,8 +148,6 @@ export function App(): React.JSX.Element | null {
   const language: Language =
     settings?.language ?? snapshot?.language ?? detectLanguage(navigator.language)
 
-  const theme: ThemeId = settings?.theme ?? DEFAULT_THEME
-
   const timeDisplay: TimeDisplayMode = settings?.timeDisplay ?? DEFAULT_TIME_DISPLAY
 
   const sessionsPerCycle = settings?.sessionsPerCycle ?? DEFAULT_SETTINGS.sessionsPerCycle
@@ -188,10 +160,6 @@ export function App(): React.JSX.Element | null {
 
   const secondaryTimeZone: SecondaryTimeZone =
     settings?.secondaryTimeZone ?? DEFAULT_SETTINGS.secondaryTimeZone
-
-  useEffect(() => {
-    applyThemeTokens(theme)
-  }, [theme])
 
   // A shifted clock returns to now on its own, so a tray-resident window is
   // never left showing a time that is not the current one (5.1). The nonce is
@@ -396,7 +364,6 @@ export function App(): React.JSX.Element | null {
               <ClockView
                 snapshot={snapshot}
                 language={language}
-                theme={theme}
                 sessionsPerCycle={sessionsPerCycle}
                 clockFormat={clockFormat}
                 secondaryTimeZone={secondaryTimeZone}
@@ -412,23 +379,16 @@ export function App(): React.JSX.Element | null {
                     setShift((s) => shiftByWheel(s, deltaY, deltaMode)),
                   onKeyShift: (direction) => setShift((s) => shiftByDirection(s, direction))
                 }}
-                onSelectTheme={(next) =>
-                  void window.kizami.updateSettings({ theme: next }).then(setSettings)
-                }
               />
             )
           : snapshot && (
               <TimerView
                 snapshot={snapshot}
                 language={language}
-                theme={theme}
                 timeDisplay={timeDisplay}
                 sessionsPerCycle={sessionsPerCycle}
                 onToggle={togglePomodoro}
                 onSkip={skipPomodoro}
-                onSelectTheme={(next) =>
-                  void window.kizami.updateSettings({ theme: next }).then(setSettings)
-                }
               />
             )}
     </div>

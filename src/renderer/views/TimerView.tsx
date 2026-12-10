@@ -1,13 +1,11 @@
 import { t } from '../../shared/i18n'
 import { displaySec, formatTime } from '../../shared/timer-logic'
-import type { ThemeId } from '../../shared/themes'
 import {
   PROGRESS_BLOCKS,
   type Language,
   type TimeDisplayMode,
   type TimerSnapshot
 } from '../../shared/types'
-import { ThemePicker } from '../components/ThemePicker'
 import { SHORTCUT_KEYS, withShortcutHint } from '../shortcuts'
 
 const PALETTE_SIZE = 3
@@ -15,12 +13,10 @@ const PALETTE_SIZE = 3
 interface TimerViewProps {
   snapshot: TimerSnapshot
   language: Language
-  theme: ThemeId
   timeDisplay: TimeDisplayMode
   sessionsPerCycle: number
   onToggle: () => void
   onSkip: () => void
-  onSelectTheme: (theme: ThemeId) => void
 }
 
 const PHASE_KEY = {
@@ -32,12 +28,10 @@ const PHASE_KEY = {
 export function TimerView({
   snapshot,
   language,
-  theme,
   timeDisplay,
   sessionsPerCycle,
   onToggle,
-  onSkip,
-  onSelectTheme
+  onSkip
 }: TimerViewProps): React.JSX.Element {
   const toggleLabel = snapshot.running
     ? t(language, 'timer.pause')
@@ -97,7 +91,6 @@ export function TimerView({
       <div className="timer__task">
         {t(language, 'timer.taskLabel')}: {taskName}
       </div>
-      <ThemePicker language={language} theme={theme} onSelect={onSelectTheme} />
     </div>
   )
 }
