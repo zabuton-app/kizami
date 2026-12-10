@@ -31,7 +31,7 @@ export function TitleBar({
   return (
     <div
       data-slot="title-bar"
-      className="flex h-12 shrink-0 items-center gap-3 px-4 [-webkit-app-region:drag]"
+      className="flex h-(--kizami-title-bar-height) shrink-0 items-center gap-3 px-4 [-webkit-app-region:drag]"
     >
       <img src={logo} alt="" draggable={false} className="size-9 shrink-0" />
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-bright-fg">{title}</span>

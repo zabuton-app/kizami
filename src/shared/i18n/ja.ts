@@ -9,6 +9,7 @@ export const ja = {
   'timer.taskLabel': 'タスク',
   'timer.defaultTask': '集中する',
   'settings.title': 'せってい',
+  'settings.close': '閉じる',
   'settings.workMinutes': 'しゅうちゅう時間',
   'settings.shortBreakMinutes': 'ちょっと休憩',
   'settings.longBreakMinutes': 'ながい休憩',

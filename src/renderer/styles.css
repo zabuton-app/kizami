@@ -129,6 +129,20 @@
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans JP', sans-serif;
 }
 
+/* The title bar's height (TitleBar.tsx). The settings modal's backdrop starts
+   below it, so the bar stays visible and draggable while settings is open. */
+:root {
+  --kizami-title-bar-height: 3rem;
+}
+
+/* Layers that can float over the title bar's band take their clicks there
+   rather than moving the window: a drag region ignores what is painted over
+   it, and a no-drag area later in the document is cut out of it. */
+[role='dialog'],
+[data-radix-popper-content-wrapper] {
+  -webkit-app-region: no-drag;
+}
+
 /* The window is transparent with rounded corners: ThemeProvider paints <html>
    with the theme background, which would show as a square behind them. */
 html {

@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier'
 
 export default tseslint.config(
   {
-    // Theme files copied verbatim from meguri (guideline 04), as in .prettierignore.
+    // Files copied from meguri (guidelines 04 and 05), as in .prettierignore.
     ignores: [
       'node_modules/',
       'out/',
@@ -19,7 +19,10 @@ export default tseslint.config(
       'src/main/custom-css.ts',
       'tests/unit/main/css-themes.test.ts',
       'tests/unit/main/custom-css.test.ts',
-      'tests/unit/main/watch-directory.test.ts'
+      'tests/unit/main/watch-directory.test.ts',
+      'src/renderer/components/ui/',
+      'src/renderer/hooks/useModalFocus.ts',
+      'src/renderer/routes/Settings/SettingsModal.tsx'
     ]
   },
   js.configs.recommended,

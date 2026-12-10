@@ -1094,6 +1094,9 @@ async function prepare(app) {
     labels[language] = await readZoneLabels(page, language)
   }
   await updateSettings(page, { language: LANGUAGE })
+  // Settings is a modal over the rail, so close it before reaching the rail.
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('[data-slot="modal-panel"]', { state: 'detached' })
   await page.click('.rail__clock')
   await page.waitForSelector(SURFACES.normal.area)
   await sleep(TRANSITION_MS)

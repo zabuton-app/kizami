@@ -11,6 +11,7 @@ export const en: Record<keyof typeof ja, string> = {
   'timer.taskLabel': 'Task',
   'timer.defaultTask': 'Focus',
   'settings.title': 'Settings',
+  'settings.close': 'Close',
   'settings.workMinutes': 'Focus length',
   'settings.shortBreakMinutes': 'Short break',
   'settings.longBreakMinutes': 'Long break',

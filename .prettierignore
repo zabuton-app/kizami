@@ -20,3 +20,9 @@ src/main/custom-css.ts
 tests/unit/main/css-themes.test.ts
 tests/unit/main/custom-css.test.ts
 tests/unit/main/watch-directory.test.ts
+# Copied verbatim from meguri (guideline 05).
+src/renderer/components/ui/
+src/renderer/hooks/useModalFocus.ts
+# Copied from meguri; only the backdrop's placement (below the title bar) and
+# the panel's size differ (kizami's exception in guideline 03).
+src/renderer/routes/Settings/SettingsModal.tsx
