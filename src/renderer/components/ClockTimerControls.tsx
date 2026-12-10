@@ -121,6 +121,7 @@ export function ClockTimerControls({
           <button
             type="button"
             className={classes.toggle}
+            data-variant="primary"
             aria-label={toggleLabel}
             aria-keyshortcuts={SHORTCUT_KEYS.toggle}
             title={toggleLabel}
@@ -131,6 +132,7 @@ export function ClockTimerControls({
           <button
             type="button"
             className={classes.icon}
+            data-variant="outline"
             aria-label={resetLabel}
             aria-keyshortcuts={SHORTCUT_KEYS.reset}
             title={resetLabel}
@@ -141,6 +143,7 @@ export function ClockTimerControls({
           <button
             type="button"
             className={classes.icon}
+            data-variant="outline"
             aria-label={cancelLabel}
             title={cancelLabel}
             onClick={onCancel}
@@ -161,6 +164,7 @@ export function ClockTimerControls({
         <button
           type="button"
           className={classes.dismiss}
+          data-variant="primary"
           aria-label={dismissLabel}
           title={dismissLabel}
           onClick={onDismiss}
@@ -199,6 +203,7 @@ export function ClockTimerPresets({
             key={preset.id}
             type="button"
             className={classes.preset}
+            data-variant="outline"
             aria-label={label}
             title={label}
             onClick={() => onStart(preset.id)}

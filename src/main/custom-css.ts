@@ -43,6 +43,9 @@ export const CUSTOM_CSS_TEMPLATE = `/*
  *   progress-blocks    the session progress blocks
  *   view-controls      the buttons under the time
  *
+ * Buttons in view-controls and the mini bar carry data-variant="primary"
+ * (filled) or data-variant="outline" (outlined).
+ *
  * @import and url() pointing at other hosts are blocked by the app's Content
  * Security Policy, so this file never makes Kizami go online.
  *

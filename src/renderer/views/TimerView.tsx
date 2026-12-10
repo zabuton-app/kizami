@@ -62,6 +62,7 @@ export function TimerView({
         <button
           type="button"
           className={cn(BUTTON, 'bg-primary px-6 text-primary-foreground hover:bg-primary/90')}
+          data-variant="primary"
           aria-keyshortcuts={SHORTCUT_KEYS.toggle}
           title={withShortcutHint(toggleLabel, SHORTCUT_KEYS.toggle)}
           onClick={onToggle}
@@ -71,6 +72,7 @@ export function TimerView({
         <button
           type="button"
           className={cn(BUTTON, 'border border-border-strong px-4 text-fg hover:bg-fg/10')}
+          data-variant="outline"
           aria-keyshortcuts={SHORTCUT_KEYS.skip}
           title={withShortcutHint(t(language, 'timer.skip'), SHORTCUT_KEYS.skip)}
           onClick={onSkip}

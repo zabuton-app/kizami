@@ -7,7 +7,7 @@
  * dark switch through html[data-appearance].
  *
  * Uses only the public API described in docs/theming.md, so it keeps working
- * across updates; the one rule that does not is marked.
+ * across updates.
  *
  * Candy's coral, lemon and teal are too light to read as text on cream, so
  * the light variant uses deeper shades of them; the progress blocks keep
@@ -141,30 +141,33 @@ html[data-appearance] body {
   padding: 0.2em 0.35em;
 }
 
-/* The buttons under the time: candy buttons, outlined in ink and resting on
-   a hard shadow, drawn with a filter because the focus ring is a box-shadow.
-   Pressing one pushes it down onto its shadow. */
-[data-slot='view-controls'] button {
+/* The buttons under the time and in the mini bar: candy buttons, outlined
+   in ink and resting on a hard shadow, drawn with a filter because the focus
+   ring is a box-shadow. Pressing one pushes it down onto its shadow. The
+   mini bar's are smaller, so their outline and shadow are too; their sizes
+   are left to the app, as the bar has no width to spare. */
+[data-slot='view-controls'] [data-variant] {
   border: 2px solid var(--cd-ink);
   border-radius: 9999px;
   font-weight: 700;
   filter: drop-shadow(0 3px 0 var(--cd-shadow));
 }
-[data-slot='view-controls'] button:active {
-  translate: 0 3px;
+[data-slot='mini-bar'] [data-variant] {
+  border: 2px solid var(--cd-ink);
+  border-radius: 9999px;
+  filter: drop-shadow(0 2px 0 var(--cd-shadow));
+}
+:is([data-slot='view-controls'], [data-slot='mini-bar']) [data-variant]:active {
+  translate: 0 2px;
   filter: none;
 }
 
 /* The outlined buttons get a fill, so the shadow falls under the button and
-   not under its label. Filled ones keep the app's fill.
-
-   Not public API: buttons carry no data-slot, so the outlined ones are
-   picked by their utility class. It may need updating when the app's markup
-   changes. */
-[data-slot='view-controls'] button[class~='border-border-strong'] {
+   not under its label. Filled ones keep the app's fill. */
+:is([data-slot='view-controls'], [data-slot='mini-bar']) [data-variant='outline'] {
   background-color: var(--c-surface);
 }
-[data-slot='view-controls'] button[class~='border-border-strong']:hover {
+:is([data-slot='view-controls'], [data-slot='mini-bar']) [data-variant='outline']:hover {
   background-color: var(--c-hover);
 }
 
