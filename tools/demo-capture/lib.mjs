@@ -56,16 +56,19 @@ export const electronPlatformArgs = () => (forceX11 ? ['--ozone-platform=x11'] :
 /**
  * Launch the built app against a throwaway user-data dir, so a capture run can
  * click UI that persists settings without disturbing the real configuration.
+ * Pass `userDataDir` to launch on a profile of your own instead — one seeded
+ * with files before the launch, or reused by a second launch. That directory
+ * is the caller's to remove.
  *
- * Returns `{ page, capture, close }`; always await `close()` when done.
+ * Returns `{ page, userDataDir, capture, close }`; always await `close()` when done.
  */
-export async function launchApp({ elapsedMs = 0 } = {}) {
+export async function launchApp({ elapsedMs = 0, userDataDir: profile } = {}) {
   const mainScript = path.join(repoRoot, 'out/main/index.js')
   if (!fs.existsSync(mainScript)) {
     throw new Error('Built main script not found. Run `npm run build` first.')
   }
 
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kizami-capture-'))
+  const userDataDir = profile ?? fs.mkdtempSync(path.join(os.tmpdir(), 'kizami-capture-'))
   const app = await _electron.launch({
     executablePath: electronExecutable,
     // A fixed scale factor keeps the captures reproducible across machines.
@@ -94,6 +97,7 @@ export async function launchApp({ elapsedMs = 0 } = {}) {
 
   return {
     page,
+    userDataDir,
     /**
      * Write the popup to `docs/assets/<fileName>`. Capturing through the main
      * process keeps the transparent rounded corners the window really has.
