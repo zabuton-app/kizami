@@ -21,9 +21,11 @@ const SHOTS = {
     // the popup into clock mode where the preset timer buttons are visible.
     async drive(page) {
       await page.click('.rail__settings')
-      await page.selectOption('.tz-select:not(#settings-theme)', 'America/New_York')
-      await page.click('.rail__settings')
-      await sleep(TRANSITION_MS)
+      await page.click('#settings-secondary-zone')
+      await page.click('[role="option"][data-zone="America/New_York"]')
+      // The settings modal covers the rail, so close it before reaching the rail.
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('[data-slot="modal-panel"]', { state: 'detached' })
       await page.click('.rail__clock')
       // The pair class appears only once the comparison row renders, so this
       // fails loudly if the city did not stick instead of shooting one row.

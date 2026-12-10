@@ -26,10 +26,10 @@ import { useCandyMigration } from './hooks/useCandyMigration'
 import { useCssThemes } from './hooks/useCssThemes'
 import { useCustomCss } from './hooks/useCustomCss'
 import { ROUTES } from './routes'
+import { Settings as SettingsRoute } from './routes/Settings'
 import { ClockView } from './views/ClockView'
 import { MiniClockView } from './views/MiniClockView'
 import { MiniTimerView } from './views/MiniTimerView'
-import { SettingsView } from './views/SettingsView'
 import { TimerView } from './views/TimerView'
 
 /**
@@ -383,48 +383,49 @@ export function App(): React.JSX.Element | null {
         />
       }
     >
-      {settingsOpen
-        ? settings && (
-            <SettingsView
-              settings={settings}
+      {clockMode
+        ? snapshot && (
+            <ClockView
+              snapshot={snapshot}
               language={language}
-              cssThemes={cssThemes}
-              customCss={customCss}
-              onUpdate={(patch) => void window.kizami.updateSettings(patch).then(setSettings)}
+              sessionsPerCycle={sessionsPerCycle}
+              clockFormat={clockFormat}
+              secondaryTimeZone={secondaryTimeZone}
+              clockTimer={clockTimer}
+              onStartClockTimer={startClockTimer}
+              onToggleClockTimer={toggleClockTimer}
+              onResetClockTimer={resetClockTimer}
+              onCancelClockTimer={cancelClockTimer}
+              onDismissClockTimer={dismissClockTimer}
+              shift={{
+                shiftHours: shift.hours,
+                onWheelShift: (deltaY, deltaMode) =>
+                  setShift((s) => shiftByWheel(s, deltaY, deltaMode)),
+                onKeyShift: (direction) => setShift((s) => shiftByDirection(s, direction))
+              }}
             />
           )
-        : clockMode
-          ? snapshot && (
-              <ClockView
-                snapshot={snapshot}
-                language={language}
-                sessionsPerCycle={sessionsPerCycle}
-                clockFormat={clockFormat}
-                secondaryTimeZone={secondaryTimeZone}
-                clockTimer={clockTimer}
-                onStartClockTimer={startClockTimer}
-                onToggleClockTimer={toggleClockTimer}
-                onResetClockTimer={resetClockTimer}
-                onCancelClockTimer={cancelClockTimer}
-                onDismissClockTimer={dismissClockTimer}
-                shift={{
-                  shiftHours: shift.hours,
-                  onWheelShift: (deltaY, deltaMode) =>
-                    setShift((s) => shiftByWheel(s, deltaY, deltaMode)),
-                  onKeyShift: (direction) => setShift((s) => shiftByDirection(s, direction))
-                }}
-              />
-            )
-          : snapshot && (
-              <TimerView
-                snapshot={snapshot}
-                language={language}
-                timeDisplay={timeDisplay}
-                sessionsPerCycle={sessionsPerCycle}
-                onToggle={togglePomodoro}
-                onSkip={skipPomodoro}
-              />
-            )}
+        : snapshot && (
+            <TimerView
+              snapshot={snapshot}
+              language={language}
+              timeDisplay={timeDisplay}
+              sessionsPerCycle={sessionsPerCycle}
+              onToggle={togglePomodoro}
+              onSkip={skipPomodoro}
+            />
+          )}
+      {/* Settings opens over the main view, which stays mounted behind it. */}
+      {settingsOpen && settings && (
+        <SettingsRoute
+          settings={settings}
+          language={language}
+          cssThemes={cssThemes}
+          customCss={customCss}
+          onUpdate={(patch) => void window.kizami.updateSettings(patch).then(setSettings)}
+          onClose={() => void navigate(ROUTES.main, { replace: true })}
+        />
+      )}
     </AppShell>
   )
 }

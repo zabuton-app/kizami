@@ -8,7 +8,8 @@ export const ja = {
   'timer.skip': 'スキップ',
   'timer.taskLabel': 'タスク',
   'timer.defaultTask': '集中する',
-  'settings.title': 'せってい',
+  'settings.title': '設定',
+  'settings.close': '閉じる',
   'settings.workMinutes': 'しゅうちゅう時間',
   'settings.shortBreakMinutes': 'ちょっと休憩',
   'settings.longBreakMinutes': 'ながい休憩',
@@ -44,6 +45,13 @@ export const ja = {
   'trayIcon.kizami': 'きざみ',
   'trayIcon.tomato': 'トマト',
   'settings.trayTime': 'トレイに時間',
+  'settings.group.timer': 'タイマー',
+  'settings.group.clock': '時計',
+  'settings.group.tray': 'トレイ',
+  'settings.cssThemesDesc':
+    'テーマフォルダの.cssファイルが上のテーマ一覧にならびます。えらぶと組み込みテーマの上にかさねて使われます。',
+  'settings.customCssDesc':
+    'custom.cssをテーマの上にかさねて使います。保存するとすぐに反映されます。',
   'settings.minutesUnit': '分',
   'notification.workEndShort.title': 'おつかれさま！',
   'notification.workEndShort.body': 'ちょっと休憩の時間だよ',

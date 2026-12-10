@@ -27,9 +27,6 @@ const RENAMED_BG = '#0a0b0c'
 const THEME_FILE = 'ui-check.css'
 const THEME_NAME = 'UI check'
 
-/** The settings select prefixes CSS theme options with this (SettingsView.tsx). */
-const CSS_OPTION_PREFIX = 'css:'
-
 /** How long a file change may take to reach the cascade (watch + IPC + render). */
 const RELOAD_TIMEOUT_MS = 5000
 
@@ -115,16 +112,29 @@ const countVariants = (page, scope) =>
 
 async function openSettings(page) {
   await page.click('.rail__settings')
-  await page.waitForSelector('#settings-theme')
+  await page.waitForSelector('[data-slot="modal-panel"]')
 }
 
-/** Pick an option of the Theme select once the watch has listed it. */
-async function pickTheme(page, value) {
-  await page.waitForSelector(`#settings-theme option[value="${value}"]`, {
-    state: 'attached',
-    timeout: RELOAD_TIMEOUT_MS
-  })
-  await page.selectOption('#settings-theme', value)
+/**
+ * A theme card by its shown name: a built-in family or a CSS theme's @name.
+ * Cards are the settings buttons that carry aria-pressed and show the name in
+ * a span of its own.
+ */
+const themeCard = (page, name) =>
+  page
+    .locator('[data-slot="modal-panel"] button[aria-pressed]')
+    .filter({ has: page.locator('span', { hasText: new RegExp(`^${name}$`) }) })
+
+/** Click a theme card once the watch has listed it, and wait for it to show as picked. */
+async function pickTheme(page, name) {
+  const card = themeCard(page, name)
+  await card.waitFor({ timeout: RELOAD_TIMEOUT_MS })
+  await card.click()
+  await waitFor(
+    `the ${name} card showing as picked`,
+    () => card.getAttribute('aria-pressed'),
+    (value) => value === 'true'
+  )
 }
 
 const customCssSwitch = (page) => page.locator('button[role="switch"][aria-label="custom.css"]')
@@ -225,13 +235,9 @@ async function layerOrder({ page, userDataDir }) {
   fs.writeFileSync(path.join(themesDir, THEME_FILE), themeCss(THEME_BG))
 
   await openSettings(page)
-  await pickTheme(page, `${CSS_OPTION_PREFIX}${THEME_FILE}`)
+  // Picked by its @name, so a card listed under the file name fails here.
+  await pickTheme(page, THEME_NAME)
   await waitForBg(page, 'the CSS theme over base16', THEME_BG)
-  const label = await page.$eval(
-    `#settings-theme option[value="${CSS_OPTION_PREFIX}${THEME_FILE}"]`,
-    (option) => option.textContent
-  )
-  assert(label === THEME_NAME, `the theme is listed as "${label}", not by its @name`)
 
   // Same specificity as the theme's rule; custom.css wins by coming later.
   fs.writeFileSync(
@@ -320,8 +326,8 @@ async function candyMigration({ page, userDataDir }) {
  */
 async function leaveCandy({ page }) {
   await openSettings(page)
-  await pickTheme(page, 'gruvbox')
-  await page.click('.segmented__option:text-is("Light")')
+  await pickTheme(page, 'Gruvbox')
+  await page.getByRole('button', { name: 'Light', exact: true }).click()
   await waitFor(
     'leaving Candy',
     () => page.evaluate(() => globalThis.kizami.getCssThemes()),

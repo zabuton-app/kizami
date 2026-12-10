@@ -56,6 +56,22 @@ const updateSettings = (page, patch) =>
 const readShift = (page) => page.$eval('.mini-bar__shift', (element) => element.textContent ?? '')
 
 /**
+ * Open the comparison city select, read its cities and close it again. The
+ * "not set" item has no data-zone, so it drops out here.
+ */
+async function readZoneOptions(page) {
+  await page.click('#settings-secondary-zone')
+  await page.waitForSelector('[role="option"][data-zone]')
+  const options = await page.$$eval('[role="option"][data-zone]', (nodes) =>
+    nodes.map((node) => ({ zone: node.dataset.zone ?? '', label: node.textContent ?? '' }))
+  )
+  // The select takes the Escape, so the settings modal stays open.
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('[role="listbox"]', { state: 'detached' })
+  return options
+}
+
+/**
  * The zone catalog, read out of the settings control rather than copied from
  * `timezones.ts`: a city added to the catalog is then covered by this check
  * without anyone remembering to add it here. Also yields each label in the
@@ -64,12 +80,7 @@ const readShift = (page) => page.$eval('.mini-bar__shift', (element) => element.
 async function readZoneCatalog(page, language) {
   await updateSettings(page, { language })
   await sleep(TRANSITION_MS)
-  // The settings theme select reuses the .tz-select look, so name the zone control.
-  const options = await page.$$eval('.tz-select:not(#settings-theme) option', (nodes) =>
-    nodes.map((node) => ({ zone: node.value, label: node.textContent ?? '' }))
-  )
-  // The leading option is the "not set" choice, whose value is the empty string.
-  return options.filter((option) => option.zone !== '')
+  return readZoneOptions(page)
 }
 
 /** Select a comparison zone and wait for the bar to actually be showing it. */
@@ -393,7 +404,7 @@ async function main() {
     // The catalog lives behind the settings screen, so read it before the
     // window shrinks to the bar.
     await page.click('.rail__settings')
-    await sleep(TRANSITION_MS)
+    await page.waitForSelector('#settings-secondary-zone')
     const catalog = {}
     for (const language of LANGUAGES) {
       catalog[language] = await readZoneCatalog(page, language)

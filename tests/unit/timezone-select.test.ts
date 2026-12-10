@@ -22,7 +22,7 @@ describe('groupByRegion', () => {
     }
   })
 
-  // A region left without cities would otherwise render an empty `optgroup`,
+  // A region left without cities would otherwise render an empty group,
   // which reads as a group heading with nothing under it.
   it('drops a region that has no entries', () => {
     const onlyUtc: readonly TimezoneOption[] = TIMEZONE_OPTIONS.filter(
