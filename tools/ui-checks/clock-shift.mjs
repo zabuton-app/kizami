@@ -1087,14 +1087,14 @@ async function prepare(app) {
   })
   // The catalog lives behind the settings screen, so every language's labels
   // are collected while it is open and carried into the cases.
-  await page.click('.titlebar__gear')
+  await page.click('.rail__settings')
   await page.waitForSelector('.tz-select')
   const labels = {}
   for (const language of LANGUAGES) {
     labels[language] = await readZoneLabels(page, language)
   }
   await updateSettings(page, { language: LANGUAGE })
-  await page.click('.titlebar__gear')
+  await page.click('.rail__clock')
   await page.waitForSelector(SURFACES.normal.area)
   await sleep(TRANSITION_MS)
   return { page, form: 'normal', labels, delays: [] }

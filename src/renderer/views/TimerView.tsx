@@ -6,9 +6,13 @@ import {
   type TimeDisplayMode,
   type TimerSnapshot
 } from '../../shared/types'
+import { BIG_TIME, ProgressBlocks, TaskLine, VIEW_ROOT, ViewHeader } from '../components/ViewParts'
+import { cn } from '../lib/utils'
 import { SHORTCUT_KEYS, withShortcutHint } from '../shortcuts'
 
-const PALETTE_SIZE = 3
+/** Start/Pause and Skip: the series' default button height (h-9). */
+const BUTTON =
+  'h-9 rounded-control text-sm font-medium transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
 
 interface TimerViewProps {
   snapshot: TimerSnapshot
@@ -42,36 +46,22 @@ export function TimerView({
   const taskName = snapshot.taskName || t(language, 'timer.defaultTask')
 
   return (
-    <div className="timer">
-      <div className="timer__header">
-        <span className="timer__phase">{t(language, PHASE_KEY[snapshot.phase])}</span>
-        <span className="timer__session">
-          {snapshot.session} / {sessionsPerCycle}
-        </span>
-      </div>
-      <div className="timer__card">
-        <div className="timer__time">
+    <div className={VIEW_ROOT}>
+      <ViewHeader
+        phase={t(language, PHASE_KEY[snapshot.phase])}
+        session={snapshot.session}
+        sessionsPerCycle={sessionsPerCycle}
+      />
+      <div className="timer__card my-auto flex flex-col items-center justify-center gap-5 self-stretch">
+        <div className={cn(BIG_TIME, 'text-[clamp(2.5rem,26cqi,4.5rem)]')}>
           {formatTime(displaySec(snapshot.remainingSec, snapshot.totalSec, timeDisplay))}
         </div>
-        <div className="timer__blocks">
-          {Array.from({ length: PROGRESS_BLOCKS }, (_, i) => (
-            <span
-              key={i}
-              className="timer__block"
-              style={{
-                background:
-                  i < snapshot.filledBlocks
-                    ? `var(--palette-${(i % PALETTE_SIZE) + 1})`
-                    : 'var(--empty)'
-              }}
-            />
-          ))}
-        </div>
+        <ProgressBlocks count={PROGRESS_BLOCKS} filled={snapshot.filledBlocks} />
       </div>
-      <div className="timer__buttons">
+      <div className="timer__buttons flex gap-2">
         <button
           type="button"
-          className="btn btn--primary"
+          className={cn(BUTTON, 'bg-primary px-6 text-primary-foreground hover:bg-primary/90')}
           aria-keyshortcuts={SHORTCUT_KEYS.toggle}
           title={withShortcutHint(toggleLabel, SHORTCUT_KEYS.toggle)}
           onClick={onToggle}
@@ -80,7 +70,7 @@ export function TimerView({
         </button>
         <button
           type="button"
-          className="btn btn--secondary"
+          className={cn(BUTTON, 'border border-border-strong px-4 text-fg hover:bg-fg/10')}
           aria-keyshortcuts={SHORTCUT_KEYS.skip}
           title={withShortcutHint(t(language, 'timer.skip'), SHORTCUT_KEYS.skip)}
           onClick={onSkip}
@@ -88,9 +78,7 @@ export function TimerView({
           {t(language, 'timer.skip')}
         </button>
       </div>
-      <div className="timer__task">
-        {t(language, 'timer.taskLabel')}: {taskName}
-      </div>
+      <TaskLine label={t(language, 'timer.taskLabel')} task={taskName} />
     </div>
   )
 }

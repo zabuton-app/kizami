@@ -1,3 +1,4 @@
+import { Check, Pause, Play, RotateCcw, X } from 'lucide-react'
 import {
   CLOCK_TIMER_PRESETS,
   clockTimerReadoutLabel,
@@ -9,6 +10,7 @@ import {
 } from '../../shared/clock-timer'
 import { t } from '../../shared/i18n'
 import type { Language } from '../../shared/types'
+import { cn } from '../lib/utils'
 import { SHORTCUT_KEYS, withShortcutHint } from '../shortcuts'
 
 /**
@@ -19,18 +21,28 @@ import { SHORTCUT_KEYS, withShortcutHint } from '../shortcuts'
  */
 type Variant = 'window' | 'mini'
 
+// Window variant: the series' compact (h-7) controls. The BEM names are
+// hooks for the checks and carry no rules of their own.
+const ICON_BUTTON =
+  'flex size-7 shrink-0 items-center justify-center rounded-control transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
+const ICON_PRIMARY = `${ICON_BUTTON} bg-primary text-primary-foreground hover:bg-primary/90`
+
 const CLASSES = {
   window: {
-    controls: 'ctimer__controls',
-    controlsIdle: 'ctimer__controls ctimer__controls--idle',
-    readout: 'ctimer__readout',
-    readoutPaused: 'ctimer__readout--paused',
-    toggle: 'btn ctimer__icon ctimer__icon--primary',
-    icon: 'btn ctimer__icon',
-    done: 'ctimer__done',
-    dismiss: 'btn ctimer__icon ctimer__icon--primary',
-    presets: 'ctimer__presets',
-    preset: 'btn btn--secondary'
+    controls: 'ctimer__controls flex items-center justify-center gap-1.5',
+    controlsIdle: 'ctimer__controls ctimer__controls--idle contents',
+    readout:
+      'ctimer__readout mr-1 min-w-18 shrink-0 text-center text-xl font-bold leading-none text-bright-fg tabular-nums',
+    readoutPaused: 'ctimer__readout--paused text-muted',
+    toggle: `ctimer__icon ctimer__icon--primary ${ICON_PRIMARY}`,
+    icon: `ctimer__icon ${ICON_BUTTON} border border-border-strong text-fg hover:bg-fg/10`,
+    // Empty, it stays mounted as a live region but out of flow, so it adds
+    // neither height nor a gap to the row.
+    done: 'ctimer__done text-sm font-bold leading-none text-bright-fg empty:absolute',
+    dismiss: `ctimer__icon ctimer__icon--primary ${ICON_PRIMARY}`,
+    presets: 'ctimer__presets flex flex-wrap justify-center gap-1',
+    preset:
+      'h-7 min-w-7 rounded-control border border-border-strong px-1.5 text-xs text-fg transition hover:bg-fg/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary'
   },
   mini: {
     controls: 'mini-bar__controls',
@@ -70,6 +82,7 @@ export function ClockTimerControls({
   onDismiss
 }: ClockTimerControlsProps): React.JSX.Element {
   const classes = CLASSES[variant]
+  const ICONS = variant === 'window' ? LUCIDE_ICONS : MINI_ICONS
   const status = clockTimerStatusOf(clockTimer)
   const toggleLabel = withShortcutHint(
     t(language, status === 'paused' ? 'clockTimer.resume' : 'clockTimer.pause'),
@@ -90,9 +103,7 @@ export function ClockTimerControls({
               every second, and announcing that would talk over everything.
               Paused, it is dimmed and says so in its name. */}
           <span
-            className={
-              status === 'paused' ? `${classes.readout} ${classes.readoutPaused}` : classes.readout
-            }
+            className={cn(classes.readout, status === 'paused' && classes.readoutPaused)}
             role="img"
             aria-label={clockTimerReadoutLabel(
               clockTimer,
@@ -110,7 +121,7 @@ export function ClockTimerControls({
             title={toggleLabel}
             onClick={onToggle}
           >
-            {status === 'paused' ? <PlayIcon /> : <PauseIcon />}
+            {status === 'paused' ? <ICONS.play /> : <ICONS.pause />}
           </button>
           <button
             type="button"
@@ -120,7 +131,7 @@ export function ClockTimerControls({
             title={resetLabel}
             onClick={onReset}
           >
-            <ResetIcon />
+            <ICONS.reset />
           </button>
           <button
             type="button"
@@ -129,7 +140,7 @@ export function ClockTimerControls({
             title={cancelLabel}
             onClick={onCancel}
           >
-            <CancelIcon />
+            <ICONS.cancel />
           </button>
         </>
       )}
@@ -149,7 +160,7 @@ export function ClockTimerControls({
           title={dismissLabel}
           onClick={onDismiss}
         >
-          <CheckIcon />
+          <ICONS.check />
         </button>
       )}
     </div>
@@ -190,11 +201,12 @@ export function ClockTimerPresets({
             {variant === 'mini' ? (
               preset.minutes
             ) : (
-              // Both forms are rendered and the stylesheet shows one: a narrow
-              // window drops to the bare count so the row stays on one line.
+              // Both forms are rendered and a container query shows one: a
+              // narrow panel drops to the bare count so the row stays on one
+              // line (.ctimer is the container).
               <>
-                <span className="ctimer__preset-label">{label}</span>
-                <span className="ctimer__preset-count" aria-hidden="true">
+                <span className="ctimer__preset-label hidden @[17rem]:inline">{label}</span>
+                <span className="ctimer__preset-count @[17rem]:hidden" aria-hidden="true">
                   {preset.minutes}
                 </span>
               </>
@@ -206,8 +218,21 @@ export function ClockTimerPresets({
   )
 }
 
-/* Shaped like the mini bar's pomodoro toggle glyphs, drawn as SVG throughout
-   so they scale with the UI zoom. */
+/* The window's controls use lucide; the mini bar keeps its own glyphs,
+   shaped like its pomodoro toggle. */
+
+const lucideIcon = (Icon: typeof Play) =>
+  function LucideIcon(): React.JSX.Element {
+    return <Icon className="size-4" aria-hidden="true" />
+  }
+
+const LUCIDE_ICONS = {
+  play: lucideIcon(Play),
+  pause: lucideIcon(Pause),
+  reset: lucideIcon(RotateCcw),
+  cancel: lucideIcon(X),
+  check: lucideIcon(Check)
+}
 
 function PlayIcon(): React.JSX.Element {
   return (
@@ -278,4 +303,12 @@ function CheckIcon(): React.JSX.Element {
       <path d="M1.5 6.5 L4.5 9.5 L10.5 2.5" />
     </svg>
   )
+}
+
+const MINI_ICONS = {
+  play: PlayIcon,
+  pause: PauseIcon,
+  reset: ResetIcon,
+  cancel: CancelIcon,
+  check: CheckIcon
 }
