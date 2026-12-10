@@ -33,7 +33,7 @@ import { TimerView } from './views/TimerView'
  * either mini mode is on, or it was just left and the compositor has not
  * applied the grow yet (Wayland resizes asynchronously). Either way the
  * window is WINDOW_MINI_SIZE.height (58) CSS px, since the mini window
- * tracks the zoom. A normal-mode window bottoms out around 196 CSS px in the
+ * tracks the zoom. A normal-mode window bottoms out around 178 CSS px in the
  * worst case (WINDOW_MIN_CONTENT_HEIGHT × ZOOM_MIN ÷ ZOOM_MAX: shrunk to the
  * zoom-0.6 floor, then zoomed to 1.5 — zooming
  * rescales the CSS px but never grows the window). Keeping the threshold

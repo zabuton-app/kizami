@@ -491,7 +491,7 @@ async function resetShift(ctx) {
 async function readZoneLabels(page, language) {
   await updateSettings(page, { language })
   await sleep(RENDER_MS)
-  const options = await page.$$eval('.tz-select option', (nodes) =>
+  const options = await page.$$eval('.tz-select:not(#settings-theme) option', (nodes) =>
     nodes.map((node) => [node.value, node.textContent ?? ''])
   )
   const labels = new Map(options.filter(([zone]) => zone !== ''))
@@ -1088,7 +1088,7 @@ async function prepare(app) {
   // The catalog lives behind the settings screen, so every language's labels
   // are collected while it is open and carried into the cases.
   await page.click('.rail__settings')
-  await page.waitForSelector('.tz-select')
+  await page.waitForSelector('.tz-select:not(#settings-theme)')
   const labels = {}
   for (const language of LANGUAGES) {
     labels[language] = await readZoneLabels(page, language)

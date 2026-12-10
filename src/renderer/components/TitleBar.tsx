@@ -30,7 +30,7 @@ export function TitleBar({
 }: TitleBarProps): React.JSX.Element {
   return (
     <div className="flex h-12 shrink-0 items-center gap-3 px-4 [-webkit-app-region:drag]">
-      <img src={logo} alt="" draggable={false} className="size-8 shrink-0" />
+      <img src={logo} alt="" draggable={false} className="size-9 shrink-0" />
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-bright-fg">{title}</span>
       {showMini && (
         <button

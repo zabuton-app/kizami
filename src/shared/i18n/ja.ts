@@ -48,8 +48,6 @@ export const ja = {
   'notification.breakEnd.body': 'つぎのしゅうちゅうタイムだよ',
   'titlebar.mini': 'ミニ画面にする',
   'titlebar.expand': 'もとの画面にもどす',
-  'titlebar.clock': 'とけいにする',
-  'titlebar.timer': 'タイマーにもどす',
   'titlebar.close': '閉じる',
   'rail.timer': 'タイマー',
   'rail.clock': '時計',

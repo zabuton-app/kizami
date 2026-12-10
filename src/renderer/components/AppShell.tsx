@@ -14,7 +14,7 @@ interface AppShellProps {
  */
 export function AppShell({ titleBar, rail, children }: AppShellProps): React.JSX.Element {
   return (
-    <div className="flex h-full min-h-[490px] min-w-[280px] flex-col overflow-hidden rounded-window bg-chrome text-fg">
+    <div className="flex h-full min-h-[444px] min-w-[280px] flex-col overflow-hidden rounded-window bg-chrome text-fg">
       {titleBar}
       <div className="flex min-h-0 flex-1">
         {rail}

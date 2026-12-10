@@ -50,8 +50,6 @@ export const en: Record<keyof typeof ja, string> = {
   'notification.breakEnd.body': 'Time to focus again',
   'titlebar.mini': 'Mini mode',
   'titlebar.expand': 'Expand',
-  'titlebar.clock': 'Show clock',
-  'titlebar.timer': 'Back to timer',
   'titlebar.close': 'Close',
   'rail.timer': 'Timer',
   'rail.clock': 'Clock',
