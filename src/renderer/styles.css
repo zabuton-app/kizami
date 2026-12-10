@@ -1,3 +1,15 @@
+/* Tailwind CSS v4, without Preflight for now: the candy views are still styled
+   by the plain rules below, and Preflight would reset their buttons and
+   headings. The app shell redesign (#19) moves the views to Tailwind and turns
+   Preflight on. Tailwind's layers sit below the unlayered rules here.
+   Class detection is limited to the renderer: left automatic, it scans the
+   whole repository (main process, tools, docs) and turns stray words there
+   into utilities. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './';
+
 /* Zen Maru Gothic is bundled (OFL licensed, see fonts/OFL.txt) so the app
    renders identically offline on every OS. */
 @font-face {
